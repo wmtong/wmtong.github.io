@@ -11,7 +11,7 @@ const cyl = (k, n) => { const id = k + '|' + n; if (!cyls.has(id)) cyls.set(id, 
 export const FONT = { serif: '"Young Serif",Georgia,serif', sans: 'Figtree,"Segoe UI",sans-serif', han: '"Noto Serif TC","Songti TC","Noto Serif CJK TC",serif' };
 const haloT = paint(128, 128, c => { const g = c.createRadialGradient(64, 64, 0, 64, 64, 64); g.addColorStop(0, 'rgba(255,255,255,.9)'); g.addColorStop(.14, 'rgba(255,255,255,.34)'); g.addColorStop(.45, 'rgba(255,255,255,.07)'); g.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = g; c.fillRect(0, 0, 128, 128); });
 
-export const store = world => ({ world, bins: new Map(), solids: [], lights: [], actions: [], ticks: [], halos: [], seats: [], rooms: [], people: [], cars: [], roofs: [] });
+export const store = world => ({ world, bins: new Map(), solids: [], lights: [], actions: [], ticks: [], halos: [], seats: [], rooms: [], people: [], cars: [], roofs: [], tops: [] });
 const NOCAST = new Set();
 export const makeKit = (S, matrix) => {
   const inv = new T.Object3D(), v = new T.Vector3(), tmp = new T.Matrix4(), group = new T.Group(), back = matrix.clone().invert();
@@ -33,7 +33,9 @@ export const makeKit = (S, matrix) => {
     model(name, x, y, z, o = {}) { const m = models[name]; if (!m) return null; const a = o.scale ?? 1; for (const [g, t] of m.parts) put(g, t, x, y, z, a * (o.sx ?? 1), a * (o.sy ?? 1), a * (o.sz ?? 1), o); return m.size; },
     /* set things along a counter without overlaps: items are [width, x => build it] */
     row(x, gap, items) { for (const [w, f] of items) { f(x + w / 2); x += w + gap; } return x; },
-    /* tells the climbs how high a roof is */
+    /* something on a roof you can't walk through */
+    top(a, b, h) { S.tops.push({ x0: Math.min(a.x, b.x), x1: Math.max(a.x, b.x), z0: Math.min(a.z, b.z), z1: Math.max(a.z, b.z), h }); },
+    /* tells the climbs and the walking how high a roof is */
     roof(x, w, z0, z1, h) { const a = at(x - w / 2, 0, z0), b = at(x + w / 2, 0, z1); S.roofs.push({ x0: Math.min(a.x, b.x), x1: Math.max(a.x, b.x), z0: Math.min(a.z, b.z), z1: Math.max(a.z, b.z), h }); },
     /* flat printed panel facing the street */
     panel(m, x, y, z, w, h, o = {}) { return kit.mesh(new T.PlaneGeometry(w, h), m, x, y + h / 2, z, { cast: false, ...o }); },
@@ -57,7 +59,7 @@ export const makeKit = (S, matrix) => {
       if (halo) { const s = new T.Sprite(new T.SpriteMaterial({ map: haloT, color: hex, blending: T.AdditiveBlending, depthWrite: false, transparent: true })); s.scale.setScalar(halo); s.position.copy(l.p); S.world.add(s); S.halos.push([s, l]); } return l;
     },
     /* something to do nearby: label can be text or a function */
-    action(x, z, label, run, o = {}) { const p = at(x, 0, z); S.actions.push({ x: p.x, z: p.z, r: o.r ?? 1.9, label, run }); },
+    action(x, z, label, run, o = {}) { const p = at(x, 0, z); S.actions.push({ x: p.x, y: o.y || 0, z: p.z, r: o.r ?? 1.9, label, run }); },
     lastAction() { const a = S.actions.at(-1); return { move(x, z) { const p = at(x, 0, z); a.x = p.x; a.z = p.z; } }; },
     /* where the visitor is, and which way they face, in local space */
     local(x, z) { return v.set(x, 0, z).applyMatrix4(back).clone(); },

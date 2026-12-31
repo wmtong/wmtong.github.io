@@ -21,7 +21,7 @@ export const cafe = {
     { title: 'Birria tacos', note: '' },
   ],
   interests: [
-    { title: 'Climbing', note: 'A few walls on this street go. Look for chalk.' },
+    { title: 'Climbing', note: 'Some of the best routes aren’t in a gym.' },
     { title: 'Tennis', note: 'The court is always open.' },
     { title: 'Mini golf', note: 'Three holes, a few doors down.' },
     { title: 'Chess and old games', note: 'At the game store.' },
@@ -58,6 +58,7 @@ export const dreams = [
   { shape: 'dome', title: '', note: '' }, { shape: 'stair', title: '', note: '' },
 ];
 export const places = {
+  roofs: { name: 'The rooftops', line: 'Not everyone finds the way up.' },
   lot: { name: 'Dreams to be built', line: 'Walk in and the plots wake up.' },
   garage: { name: 'The garage', line: 'Work in progress.' },
   court: { name: 'Tennis court', line: 'Nobody has it booked.' },

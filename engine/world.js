@@ -6,6 +6,7 @@ import { makeLife } from './life.js';
 import { loadModels } from './models.js';
 import { makeClimbs } from './climb.js';
 import { tidy } from './tidy.js';
+import { places } from '../content.js';
 import { UnrealBloomPass } from '../vendor/three/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from '../vendor/three/postprocessing/OutputPass.js';
 import { U, applyMood, loadPhotos, clearRooms } from './materials.js';
@@ -54,19 +55,19 @@ export const createWorld = async ({ canvas, stick, plan, ui, mood, progress, lig
   addEventListener('resize', size); size(); setMood();
 
   const ctx = { ui, player, sound: Sound, px: 1 }; let act = null, here = null;
-  const lamps = first => { const k = U.rain.value; for (const l of S.lights) { const d = Math.hypot(l.p.x - player.x, l.p.z - player.z), p = lerp(Math.min(1.3, l.day * 1.9), l.night, k) * l.level * l.power; const fx = -Math.sin(player.yaw), fz = -Math.cos(player.yaw), ahead = ((l.p.x - player.x) * fx + (l.p.z - player.z) * fz) > -4 ? 1 : .35; l.now = p; l.score = p < .05 || d > l.range + 34 ? 0 : p / (12 + d * d) * ahead; }
+  const lamps = first => { const k = U.rain.value; for (const l of S.lights) { const d = Math.hypot(l.p.x - player.x, l.p.z - player.z, Math.max(0, player.yy - l.p.y)), p = lerp(Math.min(1.3, l.day * 1.9), l.night, k) * l.level * l.power; const fx = -Math.sin(player.yaw), fz = -Math.cos(player.yaw), ahead = ((l.p.x - player.x) * fx + (l.p.z - player.z) * fz) > -4 ? 1 : .35; l.now = p; l.score = p < .05 || d > l.range + 34 ? 0 : p / (12 + d * d) * ahead; }
     const best = [...S.lights].sort((a, b) => b.score - a.score).slice(0, pool.length).filter(l => l.score > 0); for (const l of pool) if (l.userData.def && !best.includes(l.userData.def)) l.userData.out = true; else l.userData.out = false; for (const b of best) if (!pool.some(l => l.userData.def === b)) { const f = pool.find(l => !l.userData.def || (l.userData.out && (l.userData.k < .03 || first))); if (f) { f.userData = { def: b, k: first ? 1 : 0, out: false }; f.position.copy(b.p); f.color.copy(b.c); f.distance = b.range; } } };
-  const roomAt = (x, z) => S.rooms.find(r => x > r.lo.x && x < r.hi.x && z > r.lo.z && z < r.hi.z) || null;
+  const roomAt = (x, z, y = 1) => S.rooms.find(r => y < r.hi.y + .3 && x > r.lo.x && x < r.hi.x && z > r.lo.z && z < r.hi.z) || null;
 
   let last = performance.now(), time = 0, tk = 0, foot = 0, avg = 12, slow = 0, wet = 0, frames = 0, checks = 3, blank = 0, good = 0;
-  let dead = false;
+  let dead = false; const ROOFS = places.roofs;
   const frame = now => {
     if (dead) return; requestAnimationFrame(frame); const raw = now - last; last = now; const dt = Math.min(.05, raw / 1000 || .016); time += dt; frames++;
     if (raw < 400) { avg += (raw - avg) * .05; if (auto && frames > 90 && avg > 23) { good = 0; if (++slow > 50 && level > 0) { level--; top = level; slow = 0; avg = 12; frames = 0; size(); ui.quality(level); } } else slow = Math.max(0, slow - 2);
       /* running easily: step the quality up, one notch at a time */
       if (auto && level < top && frames > 60 && avg < 18.5) { if (++good > 90) { level++; good = 0; frames = 0; checks = 3; size(); } } }
     if (mix !== want) { mix = player.calm ? want : Math.max(0, Math.min(1, mix + Math.sign(want - mix) * dt / 2.4)); if (Math.abs(mix - want) < .001) mix = want; setMood(); }
-    player.step(dt); U.time.value = player.calm ? 1 : time; ctx.px = pr * H / 900; inside = roomAt(cam.position.x, cam.position.z);
+    player.step(dt); U.time.value = player.calm ? 1 : time; ctx.px = pr * H / 900; inside = roomAt(cam.position.x, cam.position.z, cam.position.y);
     const f = player.moved / .74 | 0; if (f !== foot) { foot = f; Sound.foot(inside?.wood, U.rain.value > .5); }
     if ((tk++ & 7) === 0) { lamps(tk === 1); Sound.mood(U.rain.value, !!inside); }
     for (const l of pool) { const u = l.userData; u.k += ((u.def && !u.out ? 1 : 0) - u.k) * (1 - Math.exp(-5 * dt)); l.intensity = u.def ? u.def.now * u.k : 0; }
@@ -74,8 +75,8 @@ export const createWorld = async ({ canvas, stick, plan, ui, mood, progress, lig
 
     life.step(dt, time, player);
     /* nearest thing to do, and where you are */
-    let a = null, bd = 1e9; if (player.on) for (const q of S.actions) { const dx = q.x - player.x, dz = q.z - player.z, d = Math.hypot(dx, dz); if (d < q.r && d < bd && (d < .9 || player.seat || (-Math.sin(player.yaw) * dx - Math.cos(player.yaw) * dz) / d > .1)) { a = q; bd = d; } } act = a; ui.prompt(a ? (typeof a.label === 'function' ? a.label(ctx) : a.label) : '');
-    let h = null; bd = 1e9; for (const id in spots) { const s = spots[id], d = Math.hypot(s.c.x - player.x, s.c.z - player.z); if (d < s.r && d < bd) { h = s; bd = d; } } if (h !== here) { here = h; if (player.on) ui.here(h); }
+    let a = null, bd = 1e9; if (player.on) for (const q of S.actions) { if (Math.abs((q.y || 0) - player.y) > 1) continue; const dx = q.x - player.x, dz = q.z - player.z, d = Math.hypot(dx, dz); if (d < q.r && d < bd && (d < .9 || player.seat || (-Math.sin(player.yaw) * dx - Math.cos(player.yaw) * dz) / d > .1)) { a = q; bd = d; } } if (!a && player.on) { const t = player.ledge(); if (t) a = { label: 'Climb up', run: () => player.mantle(t) }; } act = a; ui.prompt(a ? (typeof a.label === 'function' ? a.label(ctx) : a.label) : '');
+    let h = null; bd = 1e9; for (const id in spots) { const s = spots[id], d = Math.hypot(s.c.x - player.x, s.c.z - player.z); if (d < s.r && d < bd) { h = s; bd = d; } } if (player.y > 1) h = ROOFS; if (h !== here) { here = h; if (player.on) ui.here(h); }
 
     sky.position.copy(cam.position).setY(0); hills.position.set(cam.position.x * .9, 0, cam.position.z * .9);
     if (sun.visible && (dirty || Math.hypot(shAt.x - player.x, shAt.z - player.z) > 7)) { const s = 92 / sun.shadow.mapSize.x, tx = Math.round(player.x / s) * s, tz = Math.round((player.z - 10 * Math.cos(player.yaw)) / s) * s; sun.target.position.set(tx * .4, 0, tz); sun.position.copy(sun.target.position).addScaledVector(U.sunDir.value, 95); shAt.set(player.x, 0, player.z); dirty = false; ren.shadowMap.needsUpdate = true; }

@@ -18,8 +18,8 @@ export const upper = (k, { x = 0, w, y = 4.4, floors = 2, fh = 3.3, mat, trim = 
     k.box(trim, cx, y0 - .12, .0, ww + .24, .12, .22); k.box(trim, cx, y0 + wh, .0, ww + .24, .16, .1);
   }
   k.box(trim, x, y + h, -.1, w + .05, .16, .75); k.box(trim, x, y + h + .16, -.02, w + .15, .22, .95); k.box(mat, x, y + h + .38, -.4, w, .5, .3);
-  k.box(M.roof, x, y + h, -.6 - depth / 2, w, .1, depth - .6); k.roof(x, w, 0, -.3 - depth, y + h + .1);
-  if (rnd() > .4) k.box(M.steel, x + rnd(w * .3, -w * .3), y + h + .1, -depth * .5, 1.6, 1.2, 1.4);
+  k.box(M.roof, x, y + h, -.6 - depth / 2, w, .1, depth - .6); k.roof(x, w, -.55, -.3 - depth, y + h + .1); k.box(mat, x, y + h, -.2 - depth, w, .5, .2); k.box(trim, x, y + h + .5, -.2 - depth, w, .07, .28);
+  if (rnd() > .4) { const ax = x + rnd(w * .3, -w * .3), a = k.at(ax - .8, 0, -depth * .5 - .7), b = k.at(ax + .8, 0, -depth * .5 + .7); k.box(M.steel, ax, y + h + .1, -depth * .5, 1.6, 1.2, 1.4); k.top(a, b, y + h + .1); }
 };
 const PANE = new T.PlaneGeometry(1, 1);
 
@@ -44,6 +44,18 @@ const filler = (S, side, z, w) => {
   upper(k, { w, floors: 1 + (rnd(3) | 0), fh: rnd(3.6, 3.1), mat: [M.brick, M.brickTan, M.brickDark, M.brickWhite, M.siding, M.plasterSage][(shopNo * 5 + (side > 0 ? 2 : 0)) % 6], trim: rnd() > .5 ? M.stone : M.cream });
 };
 
+/* a quiet house between places: stoop, door, two tall windows */
+let homeNo = 0;
+const home = (S, side, z, w) => {
+  const k = makeKit(S, frame(side, z)), i = homeNo++, mat = [M.brickTan, M.brick, M.siding, M.brickWhite, M.brickDark][i % 5], trim = i % 2 ? M.cream : M.stone, paintwork = color(['#2f4a3f', '#7d3a2c', '#2c3a4d'][i % 3], .5), s = i % 2 ? 1 : -1, d = s * w * .28;
+  k.box(mat, 0, 0, -5.65, w, 4.4, 11.3); k.solid(0, -5.65, w, 11.3); k.box(trim, 0, 0, .03, w, .45, .1); k.box(trim, 0, 4.2, .04, w, .2, .16);
+  k.box(M.stone, d, 0, .5, 1.9, .16, 1); k.box(M.stone, d, .16, .3, 1.7, .16, .6); k.solid(d, .45, 1.9, 1);
+  k.box(trim, d, .32, .03, 1.5, 2.95, .14); k.box(paintwork, d, .32, .07, 1.1, 2.2, .12); k.box(M.paneLit, d, 2.6, .07, 1.1, .45, .1); for (const y of [.55, 1.5]) for (const e of [-.26, .26]) k.box(paintwork, d + e, y, .11, .38, .75, .07); k.box(M.brass, d - s * .42, 1.35, .15, .05, .14, .06);
+  for (const x of [-s * w * .08, -s * w * .34]) { k.box(trim, x, .95, .02, 1.62, 2.5, .1); k.box(i % 3 ? M.paneLit : M.pane, x, 1.1, .03, 1.36, 2.2, .1); k.box(M.ink, x, 1.1, .06, .05, 2.2, .08); k.box(M.ink, x, 2.3, .06, 1.36, .05, .08); k.box(trim, x, .86, .08, 1.8, .1, .26); }
+  k.box(M.iron, d + s * 1.0, 2.35, .1, .14, .3, .16); k.box(glow('#ffd9a6', .1, 4), d + s * 1.0, 2.4, .19, .08, .2, .03); k.light(d + s, 2.4, .7, '#ffc98d', 8, { range: 8 });
+  upper(k, { w, floors: 1 + (i + 1) % 2, fh: 3.3, mat, trim });
+};
+
 /* trees: one shared leaf cluster, thousands of instances, one draw call */
 const treeSpots = [];
 export const tree = (x, z, h = 6.5) => treeSpots.push([x, z, h]);
@@ -61,13 +73,13 @@ const plantTrees = S => {
 };
 
 export const buildStreet = async (S, plan, step) => {
-  reseed(21); treeSpots.length = 0; shopNo = 0; const spots = {}, width = q => q.shops ? q.shops * SHOP : q.width, START = -3;
+  reseed(21); treeSpots.length = 0; shopNo = homeNo = 0; const spots = {}, width = q => q.shops || q.homes ? (q.shops || q.homes) * SHOP : q.width, START = -3;
   const len = s => plan[s].reduce((a, q) => a + width(q), 0), L = Math.max(len('left'), len('right')), end = START - L;
   const keep = { left: [], right: [] }; const jobs = [];
   for (const s of ['left', 'right']) {
     const side = s === 'left' ? -1 : 1; let z = START; const list = [...plan[s]], miss = L - len(s);
-    for (const q of list) { if (q.shops) for (let i = 0; i < q.shops; i++) { const c = z - SHOP / 2; jobs.push(() => filler(S, side, c, SHOP)); z -= SHOP; } else { const c = z - q.width / 2; keep[s].push([c, q.width]); jobs.push(() => { spots[q.id] = place(S, q, frame(side, c)); }); z -= q.width; } }
-    if (miss > 4) { const n = Math.max(1, Math.round(miss / SHOP)); for (let i = 0; i < n; i++) { const c = z - miss / n / 2; jobs.push(() => filler(S, side, c, miss / n)); z -= miss / n; } }
+    for (const q of list) { if (q.homes) for (let i = 0; i < q.homes; i++) { const c = z - SHOP / 2; jobs.push(() => home(S, side, c, SHOP)); z -= SHOP; } else if (q.shops) for (let i = 0; i < q.shops; i++) { const c = z - SHOP / 2; jobs.push(() => filler(S, side, c, SHOP)); z -= SHOP; } else { const c = z - q.width / 2; keep[s].push([c, q.width]); jobs.push(() => { spots[q.id] = place(S, q, frame(side, c)); }); z -= q.width; } }
+    if (miss > 4) { const n = Math.max(1, Math.round(miss / SHOP)); for (let i = 0; i < n; i++) { const c = z - miss / n / 2; jobs.push(() => home(S, side, c, miss / n)); z -= miss / n; } }
   }
   jobs.push(() => { spots[plan.start.id] = place(S, plan.start, new T.Matrix4().makeRotationY(Math.PI).setPosition(0, 0, 9)); });
   jobs.push(() => { spots[plan.end.id] = place(S, plan.end, new T.Matrix4().setPosition(0, 0, end - 13)); });

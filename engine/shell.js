@@ -9,7 +9,7 @@ export const shell = (k, { w, d = 10, h = 4.2, tone = '#26423a', brick = k.M.bri
   if (tall > 3.1) { k.box(t, door, 2.75, -.15, dw, .08, .2); k.glass(door, 2.83, -.15, dw, tall - 2.83); }
   for (const s of [-1, 1]) { const x = door + s * (dw / 2 - .05); k.box(t, x, 0, -.85, .06, .5, 1.05); k.box(t, x, 2.48, -.85, .06, .24, 1.05); for (const z of [-.36, -1.34]) k.box(t, x, 0, z, .06, 2.72, .1); k.glass(x, .5, -.85, .95, 2, { ry: Math.PI / 2 }); k.box(M.brass, x - s * .06, 1, -1.27, .03, .36, .03); k.solid(x, -.85, .1, 1.1); }
   if (name) k.panel(k.sign([{ t: name, size: .5 }], sign, .64, { bg: tone, fg: '#f1e3c4', day: .05, night: .7 }), door, tall + (h + .45 - tall - .64) / 2, .06, sign, .64);
-  if (floors) upper(k, { w, y: h + .5, floors, mat: brick, trim: trim || M.stone, depth: d }); else { k.box(brick, 0, h + .5, -.2, w, .9, .4); k.box(M.stone, 0, h + 1.4, -.15, w + .1, .14, .6); k.box(M.roof, 0, h + .3, -d / 2, w, .12, d); }
+  if (floors) upper(k, { w, y: h + .5, floors, mat: brick, trim: trim || M.stone, depth: d }); else { k.box(brick, 0, h + .5, -.2, w, .9, .4); k.box(M.stone, 0, h + 1.4, -.15, w + .1, .14, .6); k.box(M.roof, 0, h + .3, -d / 2, w, .12, d); k.roof(0, w, -.45, -d, h + .42); }
   k.room(0, -d / 2 - .1, w - .4, d - .3, h, { wood }); k.box(floor, 0, 0, -d / 2, w - .1, .02, d - .1); k.box(ceil, 0, h, -d / 2 - .1, w - .1, .1, d - .2);
   for (const s of [-1, 1]) { k.box(wall, s * (b - .08), 0, -d / 2, .16, h, d); k.solid(s * (b - .05), -d / 2, .25, d); } k.box(wall, 0, 0, -d + .05, w, h, .2); k.solid(0, -d, w, .4);
   for (const s of [-1, 1]) k.box(brick, s * (b + .01), 0, -d / 2 - .1, .06, h + .7, d - .2); k.box(brick, 0, 0, -d - .1, w, h + .7, .08);

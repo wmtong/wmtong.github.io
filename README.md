@@ -5,7 +5,7 @@ To try it on your computer, run `python3 -m http.server` in this folder and open
 
 ## Change things
 - **Words, books, recipes, links:** `content.js`
-- **Add, remove or reorder places:** `street.js`. Take a line out and ordinary shops fill the gap.
+- **Add, remove or reorder places:** `street.js`. Take a line out and quiet houses fill the gap.
 - **How sunny and rainy look:** `MOOD` at the top of `engine/world.js`
 - **Mini golf holes:** `HOLES` in `places/golf.js`
 
@@ -15,7 +15,7 @@ To try it on your computer, run `python3 -m http.server` in this folder and open
 - Flickering surfaces are found and fixed automatically when the street loads (`engine/tidy.js`).
 
 ## Hidden climbing walls
-Each line in `climbs.js` is one wall. Give it a spot at the foot of a building; the climb and rooftop are worked out for you.
+Each line in `climbs.js` is one wall. Give it a spot at the foot of a building; the climb and rooftop are worked out for you. Once up, visitors can walk every roof that touches that one.
 
 ## Add a place
 1. Copy a file in `places/`. `library.js` is a good start for indoors, `golf.js` for outdoors.

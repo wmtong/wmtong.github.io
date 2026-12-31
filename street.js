@@ -1,5 +1,5 @@
 /* The street plan. Add, remove or reorder a line and the block rebuilds itself:
-   shops(n) fills a gap with n ordinary buildings, and the shorter side is topped up for you. */
+   homes(n) puts n quiet brick houses in a gap, and the shorter side is topped up with them for you. */
 import waterfront from './places/waterfront.js';
 import cafe from './places/cafe.js';
 import library from './places/library.js';
@@ -12,12 +12,12 @@ import garage from './places/garage.js';
 import park from './places/park.js';
 /* the chapel is off for now. To bring it back: import chapel from './places/chapel.js' and set end: chapel */
 
-const shops = n => ({ shops: n });
+const homes = n => ({ homes: n });
 
 export default {
   start: waterfront,
-  left:  [shops(1), cafe, library, golf, court],
-  right: [shops(1), games, shops(2), lot, garage, shops(1)],
+  left:  [cafe, library, golf, court],
+  right: [games, homes(2), lot, garage],
   end: park,
   /* people strolling the pavement; try 10 for a busy street */
   walkers: 0,
