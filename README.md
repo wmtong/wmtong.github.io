@@ -1,36 +1,42 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# William Tong's street
 
-## Getting Started
+A first-person 3D site. Plain JavaScript modules and three.js: no build step, so it runs on GitHub Pages as is.
+To try it on your computer, run `python3 -m http.server` in this folder and open http://localhost:8000.
 
-First, run the development server:
+## Change things
+- **Words, books, recipes, links:** `content.js`
+- **Add, remove or reorder places:** `street.js`. Take a line out and ordinary shops fill the gap.
+- **How sunny and rainy look:** `MOOD` at the top of `engine/world.js`
+- **Mini golf holes:** `HOLES` in `places/golf.js`
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+## Furniture and models
+- `k.model('armchair', x, y, z, { ry })` stands a ready-made model at a height. The list is in `engine/models.js`; add a `.glb` to `models/` and one line to use your own.
+- `k.row(start, gap, items)` lays things along a counter so they can't overlap.
+- Flickering surfaces are found and fixed automatically when the street loads (`engine/tidy.js`).
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Hidden climbing walls
+Each line in `climbs.js` is one wall. Give it a spot at the foot of a building; the climb and rooftop are worked out for you.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Add a place
+1. Copy a file in `places/`. `library.js` is a good start for indoors, `golf.js` for outdoors.
+2. Give it an `id`, `name`, `line` and `width` in metres, and build it with the kit.
+3. Import it in `street.js` and add it to `left` or `right`.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+You build as if standing on the pavement facing the place: x goes left to right, y is up, negative z goes inside.
+`engine/kit.js` lists every tool, including `box`, `light`, `solid`, `action`, `sign` and `room`.
+There is space for 8 indoor rooms; raise `ROOMS` in `engine/materials.js` for more.
 
-## Learn More
+## People, cars and the chess bot
+- **Parked cars:** the `cars` list in `street.js`
+- **Someone standing or sitting in a place:** `k.person(x, z, { sit: true, shirt: '#4f9c86' })`
+- **Chess bot name and rating:** `chess` under `games` in `content.js` (1320 to 3190)
 
-To learn more about Next.js, take a look at the following resources:
+## Credits and licenses
+- three.js: MIT
+- Stockfish and stockfish.js, in `vendor/stockfish/`: GPL-3.0. Source: https://github.com/nmrugg/stockfish.js and https://github.com/official-stockfish/Stockfish. Keep its license file with the site.
+- gbajs by Jeffrey Pfau, in `vendor/gbajs/`: BSD 2-Clause. It ships with no games.
+- Surface photos in `tex/` and furniture in `models/`: Poly Haven, public domain (CC0)
+- Kitchen pieces in `models/k_*`: KayKit by Kay Lousberg, public domain (CC0)
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Folders
+`engine/` the world, `places/` one file each, `games/` things that open full screen.

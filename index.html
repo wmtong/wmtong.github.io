@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="./favicon.ico">
+<title>William Tong</title>
+<meta name="claude:search" content="William Tong's personal site: a first-person 3D Seattle street you can walk around freely. Light mode is a clear day with Mt. Rainier over the rooftops, dark mode is a cozy rainy evening. Visitors can go inside Tong Cafe, a garage, wander an empty lot called Dreams to be built, a library, a game store with playable chess, hidden walls to climb, playable mini golf, a tennis court, a lawn facing the mountain and the waterfront. Also known as a 3D homepage, virtual world or walking simulator.">
+<meta name="description" content="William Tong's personal site: a small Seattle street you can walk around.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;600;700&family=Young+Serif&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@700&text=%E7%AB%A5&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#1d2b2b;--paper:#f7f2e6;--soft:#51605f;--key:#26423a;--onkey:#f7f0dc;--veil:#e8f0f4;color-scheme:light}
+:root[data-mood=rain]{--ink:#f2eadb;--paper:#1d2629;--soft:#b9c0bb;--key:#e9b872;--onkey:#231a10;--veil:#1a2327;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0;overflow:hidden}
+body{background:var(--veil);color:var(--ink);font:500 16px/1.5 Figtree,"Segoe UI",sans-serif;-webkit-user-select:none;user-select:none}
+button,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+:focus-visible{outline:3px solid var(--key);outline-offset:2px}
+h1,h2{font-family:"Young Serif",Georgia,serif;font-weight:400;margin:0;line-height:1.08}
+#view{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab;opacity:0;transition:opacity 1.2s}
+.ready #view{opacity:1}#view:active{cursor:grabbing}.cut #view{opacity:0;transition:opacity .22s}
+.chip{background:var(--paper);border-radius:12px;box-shadow:0 2px 14px #0a141826}
+#title{position:fixed;left:max(4vw,16px);bottom:max(6vh,20px);width:min(430px,calc(100vw - 32px));padding:26px 26px 24px;transition:opacity .7s,transform .7s}
+#title.off{opacity:0;transform:translateY(14px);pointer-events:none;visibility:hidden;transition:opacity .7s,transform .7s,visibility 0s .7s}
+h1{font-size:clamp(38px,6vw,54px)}
+#title p{margin:10px 0 0;color:var(--soft);font-size:17px}
+#go{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.b{min-height:46px;padding:0 18px;border-radius:9px;font-weight:700;background:var(--key);color:var(--onkey)}
+.b.q{background:none;box-shadow:inset 0 0 0 2px var(--key);color:var(--ink)}
+#bar{position:fixed;top:12px;right:12px;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px}
+#bar>*{display:flex;padding:4px}
+#bar button{min-height:40px;padding:0 13px;border-radius:9px;font-weight:600}
+#bar [data-set][aria-pressed=true]{background:var(--key);color:var(--onkey)}
+#here{position:fixed;left:12px;top:12px;padding:10px 16px 11px;max-width:min(300px,46vw);transition:opacity .4s}
+#here.off,#say.off{opacity:0;visibility:hidden}
+#here h2{font-size:20px}#here p{margin:2px 0 0;color:var(--soft);font-size:15px;line-height:1.35}
+#mid{position:fixed;left:0;right:0;bottom:max(5vh,22px);display:flex;flex-direction:column;align-items:center;gap:10px;pointer-events:none;padding:0 16px}
+#say{margin:0;padding:9px 16px;text-align:center;transition:opacity .4s}
+#do{pointer-events:auto;box-shadow:0 2px 14px #0a141840}
+kbd{font:inherit;font-weight:700;margin-right:8px;padding:1px 8px;border-radius:5px;box-shadow:inset 0 0 0 2px currentColor}
+#card{position:fixed;right:12px;top:50%;transform:translateY(-50%);width:min(380px,calc(100vw - 24px));max-height:72vh;overflow:auto;padding:24px}
+#card h2{font-size:28px;padding-right:20px}#card dl{margin:14px 0 0}#card dt{font-weight:700;font-size:18px;margin-top:12px}#card dd{margin:0;color:var(--soft)}
+#cx{margin-top:20px}
+#cb a{color:inherit;font-weight:700}
+#meter{width:220px;height:20px;padding:5px;overflow:hidden}#meter i{display:block;height:100%;border-radius:6px;background:var(--key);transform-origin:0 0}
+#play{position:fixed;inset:0;display:grid;place-items:center;padding:12px;background:#0b1114a8;overflow:auto}#play>.chip{width:min(640px,100%);padding:20px}#play header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px}#play h2{font-size:28px}
+#menu{position:fixed;right:12px;top:72px;width:min(320px,calc(100vw - 24px));max-height:calc(100dvh - 90px);overflow:auto;padding:14px 20px 18px}
+#menu ul{list-style:none;margin:0;padding:0}#menu li button{width:100%;min-height:44px;text-align:left;font:20px/1.2 "Young Serif",Georgia,serif;padding:0}
+#menu li button:hover{text-decoration:underline;text-underline-offset:4px}
+#menu label{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:10px;padding-top:12px;border-top:1px solid color-mix(in srgb,var(--ink) 18%,transparent)}
+select{min-height:44px;font-size:16px;border-radius:8px;border:2px solid var(--key);background:var(--paper);padding:0 8px}
+#links,#plainl{display:flex;flex-wrap:wrap;gap:0 20px;margin-top:8px}#links a,#plainl a{color:inherit;min-height:44px;display:flex;align-items:center;overflow-wrap:anywhere}
+#stick{position:fixed;left:22px;bottom:max(5vh,26px);width:112px;height:112px;border-radius:50%;background:color-mix(in srgb,var(--paper) 55%,transparent);box-shadow:inset 0 0 0 2px var(--paper);touch-action:none;display:none}
+#stick i{position:absolute;inset:32px;border-radius:50%;background:var(--key)}
+@media(pointer:coarse){.in #stick{display:block}kbd{display:none}.in #mid{align-items:flex-end;padding-left:150px}}
+@media(max-width:560px){#bar .chip button{padding:0 10px}#here{top:72px;max-width:62vw}#card{top:auto;bottom:12px;transform:none}}
+body:has(#card:not([hidden])) #do,body:has(#menu:not([hidden])) #do{display:none}
+@media(max-height:480px){#play>.chip{padding:12px 16px}#play header{margin-bottom:8px}#play h2{font-size:22px}#card{max-height:calc(100dvh - 84px);top:auto;bottom:12px;transform:none}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#poster{position:fixed;inset:0;background:center/cover no-repeat url(img/sunny.jpg);transition:opacity 1.2s}
+:root[data-mood=rain] #poster{background-image:url(img/rainy.jpg)}
+.ready #poster{opacity:0}
+#prog{height:8px;margin-top:12px;border-radius:4px;overflow:hidden;background:color-mix(in srgb,var(--ink) 16%,transparent)}#prog i{display:block;height:100%;width:4%;background:var(--key);transition:width .3s}
+</style>
+<script>
+/* before anything else loads: pick the mood, and say so if the street never arrives */
+{let m;try{m=localStorage.getItem('mood')}catch{}const t=document.documentElement.dataset.theme;document.documentElement.dataset.mood=m||((t?t==='dark':matchMedia('(prefers-color-scheme:dark)').matches)?'rain':'sun');
+window.trouble=w=>{const l=document.getElementById('load');if(!l||document.body.classList.contains('ready'))return;l.hidden=false;l.textContent='The 3D street didn’t start on this device. Reloading may help. ('+w+')';const p=document.getElementById('prog');if(p)p.hidden=true};
+addEventListener('error',e=>{if(e.message||e.target?.tagName==='SCRIPT')window.trouble(e.message||'a file did not load')},true);addEventListener('unhandledrejection',e=>window.trouble(String(e.reason?.message||e.reason).slice(0,140)))}
+</script>
+</head>
+<body>
+<div id="poster" aria-hidden="true"></div>
+<canvas id="view" aria-label="A 3D Seattle street. Use the menu to jump between places."></canvas>
+<div id="here" class="chip off" role="status"><h2 id="hn"></h2><p id="hl"></p></div>
+<section id="title" class="chip" data-ui><h1>William Tong</h1><p>A small Seattle street with the things I care about on it. Go into any open door.</p><p id="load" role="status">Opening the street</p><div id="prog" aria-hidden="true"><i></i></div><button class="b" id="fix" hidden style="margin-top:14px">Try a lighter version</button><div id="plainl" hidden></div><div id="go" hidden><button class="b" id="in">Walk in</button><button class="b q" id="inq">Without sound</button></div></section>
+<div id="mid"><div id="meter" class="chip" hidden aria-hidden="true"><i id="mv"></i></div><p id="say" class="chip off" role="status"></p><button id="do" class="b" hidden><kbd>E</kbd><span id="dot"></span></button></div>
+<div id="stick" aria-hidden="true"><i></i></div>
+<div id="bar" data-ui><div class="chip" role="group" aria-label="Weather"><button data-set="sun" aria-pressed="false">Sunny</button><button data-set="rain" aria-pressed="false">Rainy</button></div><div class="chip"><button id="snd" aria-pressed="false">Sound off</button><button id="mb" aria-expanded="false" aria-controls="menu">Menu</button></div></div>
+<nav id="menu" class="chip" data-ui hidden aria-label="Places"><ul id="list"></ul><label for="gfx">Graphics<select id="gfx"><option value="auto">Automatic</option><option value="3">Best</option><option value="2">High</option><option value="1">Medium</option><option value="0">Light</option></select></label><div id="links"></div></nav>
+<section id="card" class="chip" data-ui hidden aria-labelledby="ct"><h2 id="ct"></h2><div id="cb"></div><button class="b" id="cx">Close</button></section>
+<section id="play" data-ui hidden role="dialog" aria-modal="true" aria-labelledby="pt"><div class="chip"><header><h2 id="pt"></h2><button class="b q" id="pc">Back to the store</button></header><div id="ph"></div></div></section>
+<script type="module" src="./main.js"></script>
+</body>
+</html>

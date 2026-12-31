@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Bring your own cartridge</title>
+<style>*{box-sizing:border-box}html,body{height:100%;margin:0}body{background:#2b2f45;color:#f1e9d4;font:500 16px/1.45 Figtree,"Segoe UI",sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:12px;padding:12px;-webkit-user-select:none;user-select:none}
+#pick{max-width:42ch;text-align:center}#pick p{margin:0 0 14px}label.b,button{font:inherit;font-weight:700;border:0;border-radius:9px;min-height:46px;padding:0 18px;background:#e9b872;color:#231a10;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}input{position:absolute;opacity:0;width:1px;height:1px}input:focus-visible+span{outline:3px solid #fff;outline-offset:6px}
+#scr{display:none;width:min(100%,calc((100dvh - 270px)*1.5));aspect-ratio:3/2;image-rendering:pixelated;background:#000;border:10px solid #14172a;border-radius:10px}.on #scr{display:block}.on #pick{display:none}
+#pad{display:none;width:min(100%,560px);justify-content:space-between;align-items:center;touch-action:none}.on #pad{display:flex}#d{display:grid;grid-template:repeat(3,42px)/repeat(3,42px)}#d button{padding:0;min-height:0;background:#14172a;color:#f1e9d4;border-radius:6px}#ab{display:flex;gap:10px}#ab button{width:64px;height:64px;border-radius:50%;padding:0;background:#8a2f45;color:#fff}#m{display:grid;gap:6px}#m button{min-height:36px;padding:0 10px;font-size:14px;background:#4a5070;color:#fff}#k{display:none;margin:0;font-size:14px;text-align:center}.on #k{display:block}@media(pointer:coarse){.on #k{display:none}}@media(max-width:480px){.on #pad{display:grid;grid-template:"d ab" "m m"/1fr auto;gap:16px 8px}#d{grid-area:d}#ab{grid-area:ab}#m{grid-area:m;grid-auto-flow:column;justify-content:center}#ab button{width:58px;height:58px}#ab [data-k=B]{margin-top:26px}}
+@media(max-height:430px) and (min-width:481px){body.on{display:grid;grid-template:"d s ab" "d s m"/auto minmax(0,1fr) auto;align-items:center;justify-items:center;gap:6px 12px;padding:8px}.on #pad{display:contents}.on #scr{grid-area:s;width:min(100%,calc((100dvh - 20px)*1.5));border-width:5px}#d{grid-area:d;grid-template:repeat(3,38px)/repeat(3,38px)}#ab{grid-area:ab}#ab button{width:52px;height:52px}#m{grid-area:m;grid-template-columns:1fr 1fr}.on #k,.on #pick{display:none}}
+#err{color:#ffc4b0;min-height:1.4em}</style></head><body>
+<div id="pick"><p>This plays Game Boy Advance games you already own. Choose the game file from your device. It stays in your browser, nothing is uploaded, and it will be waiting here next time.</p><label class="b"><input type="file" id="f" accept=".gba,.agb,.bin"><span>Choose a game file</span></label><p style="margin:14px 0 0"><button id="again" hidden></button></p><p id="err" role="status"></p></div>
+<canvas id="scr" width="240" height="160" aria-label="Game screen"></canvas>
+<div id="pad"><div id="d"><button data-k="UP" style="grid-area:1/2" aria-label="Up">&#9650;</button><button data-k="LEFT" style="grid-area:2/1" aria-label="Left">&#9664;</button><button data-k="RIGHT" style="grid-area:2/3" aria-label="Right">&#9654;</button><button data-k="DOWN" style="grid-area:3/2" aria-label="Down">&#9660;</button></div><div id="m"><button data-k="L">L</button><button data-k="R">R</button><button data-k="START">Start</button><button data-k="SELECT">Select</button></div><div id="ab"><button data-k="B">B</button><button data-k="A">A</button></div></div>
+<p id="k">Arrows to move, Z for A, X for B, A and S for L and R, Enter for Start, Backspace for Select. Save inside the game and it will be here next time in this browser.</p>
+<script src="../vendor/gbajs/js/util.js"></script>
+<script src="../vendor/gbajs/js/core.js"></script>
+<script src="../vendor/gbajs/js/arm.js"></script>
+<script src="../vendor/gbajs/js/thumb.js"></script>
+<script src="../vendor/gbajs/js/mmu.js"></script>
+<script src="../vendor/gbajs/js/io.js"></script>
+<script src="../vendor/gbajs/js/audio.js"></script>
+<script src="../vendor/gbajs/js/video.js"></script>
+<script src="../vendor/gbajs/js/video/proxy.js"></script>
+<script src="../vendor/gbajs/js/video/software.js"></script>
+<script src="../vendor/gbajs/js/irq.js"></script>
+<script src="../vendor/gbajs/js/keypad.js"></script>
+<script src="../vendor/gbajs/js/sio.js"></script>
+<script src="../vendor/gbajs/js/savedata.js"></script>
+<script src="../vendor/gbajs/js/gpio.js"></script>
+<script src="../vendor/gbajs/js/gba.js"></script>
+<script>
+{const $=i=>document.getElementById(i),bios=Uint8Array.from(atob("BgAA6v7//+oFAADq/v//6v7//+oAAKDhDAAA6v7//+oC86DjAABd4wHToAMg0E0CAEAt6QIAXuUEAFDjCQAACwUAUOMHAAALAEC96A7wsOEPUC3pAQOg4wDgj+IE8BDlD1C96ATwXuIQQC3pBNBN4rAQzeEBQ6DjAkyE4rAA1OGyAM3hsBDd4QEAgOGwAMThAUOg4x8AoOMA8CnhAACg4wEDxOXTAKDjAPAp4bgAVOGwEN3hABAR4AAQIRC4EEQR8///CgFDoOMCTITisgDd4bAAxOEE0I3iEIC96A=="),c=>c.charCodeAt(0)).buffer;let g;
+const fail=t=>{document.body.classList.remove('on');$('err').textContent=t};
+/* the last game file is kept in this browser only, so it is ready next time */
+const box=(mode,fn)=>new Promise((ok,no)=>{const r=indexedDB.open('cartridge',1);r.onupgradeneeded=()=>r.result.createObjectStore('slot');r.onerror=no;r.onsuccess=()=>{const q=fn(r.result.transaction('slot',mode).objectStore('slot'));q.onsuccess=()=>ok(q.result);q.onerror=no}});
+box('readonly',s=>s.get('last')).then(v=>{if(v){$('again').hidden=false;$('again').textContent='Play '+v.name.replace(/\.[^.]+$/,'').slice(0,40);$('again').onclick=()=>start(v.data)}}).catch(()=>{});
+const start=async(d,name)=>{try{g?.pause();g=new GameBoyAdvance();g.keypad.eatInput=true;g.keypad.KEYCODE_SELECT=8;g.logLevel=g.LOG_ERROR;g.setLogger((l,m)=>{console.log(m);g.pause();fail('That game stopped unexpectedly. It may not work in this player.')});g.setCanvasDirect($('scr'));g.setBios(bios);if(!g.setRom(d))return fail('That doesn\u2019t look like a Game Boy Advance game file.');document.body.classList.add('on');g.runStable();window.gba=g;if(name)box('readwrite',s=>s.put({name,data:d},'last')).catch(()=>{})}catch(x){console.error(x);fail('That file couldn\u2019t be opened.')}};
+$('f').onchange=async e=>{const f=e.target.files[0];if(f)start(await f.arrayBuffer(),f.name)};
+document.querySelectorAll('[data-k]').forEach(b=>{b.onpointerdown=e=>{e.preventDefault();g?.keypad&&(g.keypad.currentDown&=~(1<<g.keypad[b.dataset.k]))};b.onpointerup=b.onpointerleave=b.onpointercancel=()=>{g?.keypad&&(g.keypad.currentDown|=1<<g.keypad[b.dataset.k])}})}
+</script></body></html>

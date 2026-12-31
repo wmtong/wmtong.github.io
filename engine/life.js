@@ -1,0 +1,56 @@
+/* People and parked cars. Everyone is made of the same dozen instanced parts, so a crowd costs almost nothing. */
+import * as T from '../vendor/three/three.module.min.js';
+import { mergeGeometries } from '../vendor/three/utils/BufferGeometryUtils.js';
+import { patch, rnd } from './materials.js';
+const lathe = (p, n = 18, sx = 1, sz = 1) => { const g = new T.LatheGeometry(p.map(q => new T.Vector2(q[0], q[1])), n); g.scale(sx, 1, sz); return g; };
+const tint = (g, v) => { g.setAttribute('color', new T.Float32BufferAttribute(new Float32Array(g.attributes.position.count * 3).fill(v), 3)); return g; };
+const limb = (a, b, l, n = 12) => lathe([[0, .02], [b * .8, .012], [b, -.02], [(a + b) / 2, -l * .5], [a, -l + .02], [a * .8, -l - .015], [0, -l - .02]].reverse(), n);
+const cloth = r => patch(new T.MeshStandardMaterial({ roughness: r, vertexColors: true }));
+const SKIN = ['#e0ac84', '#c98d63', '#8d5a3b', '#f0c6a4', '#6b432c', '#d9a37c'], SH = ['#b5483a', '#2f5fa8', '#e4dccb', '#3f7a59', '#d8a03a', '#3a3f4a', '#8b5d8f', '#5b8a94'], PT = ['#2c3646', '#3f3a35', '#58616b', '#7d6c55', '#23262b'], HR = ['#1c1613', '#3a2417', '#7a5530', '#16181c', '#5b3a22'];
+export const makeLife = (S, end, walkers = 0) => {
+  const hip = .9, th = .43, sn = .44, ua = .28, fa = .25;
+  const shoe = new T.BoxGeometry(.095, .075, .25, 2, 1, 2); shoe.translate(0, -sn + .0, .045);
+  const G = {
+    torso: tint(lathe([[0, .5], [.05, .52], [.12, .5], [.175, .45], [.19, .38], [.172, .24], [.158, .1], [.165, 0], [0, -.01]].reverse(), 22, 1.06, .62), 1), hips: tint(lathe([[0, .05], [.158, .04], [.168, -.03], [.15, -.12], [.06, -.16], [0, -.16]].reverse(), 20, 1.05, .68), 1),
+    head: tint(mergeGeometries([new T.SphereGeometry(.112, 22, 18).scale(.88, 1.12, .98).translate(0, .13, 0), new T.CylinderGeometry(.05, .058, .12, 14).translate(0, 0, -.005), new T.SphereGeometry(.018, 8, 6).scale(.8, 1.1, 1).translate(0, .115, .108), new T.SphereGeometry(.024, 8, 6).scale(.45, 1, .8).translate(.099, .125, 0), new T.SphereGeometry(.024, 8, 6).scale(.45, 1, .8).translate(-.099, .125, 0)].map(g => g.toNonIndexed())), 1),
+    eyes: tint(mergeGeometries([-1, 1].flatMap(s => [new T.SphereGeometry(.0125, 8, 6).scale(1, 1.15, .6).translate(s * .037, .145, .101), new T.BoxGeometry(.036, .007, .01).translate(s * .038, .174, .102)]).map(g => g.toNonIndexed())), 1),
+    /* swept hair: a shell that sits high at the front and low at the back, side pieces, and a fringe */
+    hair: tint(mergeGeometries([(() => { const g = new T.SphereGeometry(.124, 30, 20), p = g.attributes.position; for (let i = 0; i < p.count; i++) { let x = p.getX(i) * .93, y = p.getY(i) * 1.13, z = p.getZ(i) * 1.02; const f = Math.max(0, z / .124), line = f > .05 ? .052 + .02 * f : -.05 + f * .6, side = Math.abs(x) > .085 && z < .05 ? -.02 : 0; if (y < line + side) { y = line + side; x *= .9; z *= .88; } const l = Math.sin(x * 95 + z * 40) * .0035; p.setXYZ(i, x + l, y + (y > .05 ? .012 + l : 0), z - .008); } g.computeVertexNormals(); return g; })(), new T.SphereGeometry(.05, 14, 10).scale(1.5, .52, .8).rotateZ(-.18).translate(-.022, .098, .078), new T.SphereGeometry(.042, 14, 10).scale(1.2, .5, .8).rotateZ(.35).translate(.052, .092, .072)].map(g => g.toNonIndexed().translate(0, .13, 0))), 1),
+    long: tint(lathe([[0, .06], [.075, .05], [.112, 0], [.11, -.12], [.085, -.24], [0, -.25]].reverse(), 18, 1, .62).translate(0, .15, -.055), 1),
+    thigh: tint(limb(.062, .083, th), 1), shin: mergeGeometries([tint(limb(.045, .061, sn - .03).toNonIndexed(), 1), tint(shoe.toNonIndexed(), .16)]), upper: tint(limb(.043, .054, ua), 1), fore: tint(mergeGeometries([limb(.03, .041, fa).toNonIndexed(), new T.SphereGeometry(.043, 10, 8).scale(.7, 1.25, .95).translate(0, -fa - .045, .005).toNonIndexed()]), 1),
+  };
+  const P = [...S.people], solids = S.solids, end0 = end - 1;
+  for (let i = 0; i < walkers; i++) { const s = i % 2 ? 1 : -1; P.push({ walk: rnd(1.35, .95), dir: i % 4 < 2 ? 1 : -1, x: s * 5.92, y: 0, z: rnd(end + 4, 2), lane: s * 5.92, yaw: 0, long: i % 3 === 0 }); }
+  P.forEach((p, i) => { p.ph = rnd(6); p.c = { skin: p.skin || SKIN[i % 6], shirt: p.shirt || SH[(i * 5 + 2) % 8], pants: p.pants || PT[(i * 3) % 5], hair: p.hair || HR[(i * 2) % 5] }; p.h = p.tall || rnd(1.05, .95); });
+  const use = { torso: 'shirt', hips: 'pants', head: 'skin', eyes: '#15110f', hair: 'hair', long: 'hair', thigh: 'pants', shin: 'pants', upper: 'shirt', fore: 'skin' }, twice = new Set(['thigh', 'shin', 'upper', 'fore']), parts = {}, col = new T.Color();
+  const mats = { cloth: cloth(.88), skin: cloth(.58), hair: cloth(.5) };
+  for (const k in G) { const n = P.length * (twice.has(k) ? 2 : 1), m = new T.InstancedMesh(G[k], mats[use[k]] || mats.cloth, n); m.frustumCulled = false; m.receiveShadow = true; P.forEach((p, i) => { col.set(p.c[use[k]] || use[k]); if (twice.has(k)) { m.setColorAt(i * 2, col); m.setColorAt(i * 2 + 1, col); } else m.setColorAt(i, col); }); parts[k] = m; S.world.add(m); }
+  const spot = document.createElement('canvas'); spot.width = spot.height = 64; { const x = spot.getContext('2d'), g = x.createRadialGradient(32, 32, 2, 32, 32, 32); g.addColorStop(0, 'rgba(0,0,0,.62)'); g.addColorStop(.5, 'rgba(0,0,0,.28)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); }
+  const blob = new T.InstancedMesh(new T.PlaneGeometry(1.05, 1.05).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ map: new T.CanvasTexture(spot), transparent: true, depthWrite: false }), P.length); blob.frustumCulled = false; S.world.add(blob);
+  const base = new T.Matrix4(), a = new T.Matrix4(), b = new T.Matrix4(), c = new T.Matrix4(), e = new T.Euler(), q = new T.Quaternion(), one = new T.Vector3(1, 1, 1), v = new T.Vector3(), zero = new T.Matrix4().makeScale(0, 0, 0);
+  const at = (o, from, x, y, z, rx = 0, rz = 0, ry = 0) => o.multiplyMatrices(from, a.compose(v.set(x, y, z), q.setFromEuler(e.set(rx, ry, rz)), one));
+  const pose = (p, i, t) => {
+    const w = p.walk && !p.wait ? 1 : 0; p.amt = (p.amt ?? w) + (w - (p.amt ?? w)) * .12; const s = Math.sin(p.ph) * p.amt, k = Math.cos(p.ph) * p.amt, br = Math.sin(t * 1.5 + i) * .006, y0 = p.sit ? -.41 : Math.abs(k) * .022 - .012 * p.amt;
+    base.compose(v.set(p.x, p.y + y0, p.z), q.setFromEuler(e.set(0, p.yaw, 0)), one.setScalar(p.h)); one.setScalar(1); blob.setMatrixAt(i, at(b, zero.clone().identity(), p.x, (p.y || 0) + .035, p.z)); const lean = p.sit ? (p.lean ?? .1) : .03 * p.amt;
+    at(b, base, 0, hip, 0, 0, 0, s * .06); parts.hips.setMatrixAt(i, b); at(b, base, 0, hip + .03, 0, lean + br, 0, -s * .1); parts.torso.setMatrixAt(i, b);
+    const look = p.sit ? (p.look ?? .28) : .04, hd = at(new T.Matrix4(), b, 0, .53, .005, look + br * 2, 0, Math.sin(t * .35 + i * 2) * .22); parts.head.setMatrixAt(i, hd); parts.eyes.setMatrixAt(i, hd); parts.hair.setMatrixAt(i, hd); parts.long.setMatrixAt(i, p.long ? hd : zero);
+    for (const d of [0, 1]) { const g = d ? 1 : -1, r = p.sit ? -1.45 : -s * g * .5, kn = p.sit ? 1.42 : Math.max(0, k * g) * .85 + .06; at(c, base, g * .085, hip - .06, 0, r, p.sit ? g * .06 : 0); parts.thigh.setMatrixAt(i * 2 + d, c); at(c, c.clone(), 0, -th, 0, kn); parts.shin.setMatrixAt(i * 2 + d, c);
+      const ar = p.sit ? (p.arms ?? -.62) : s * g * .42, el = p.sit ? -1.15 : -.22 - Math.max(0, s * g) * .35; at(c, b, g * .2, .42, 0, ar, g * (p.sit ? .16 : .09)); parts.upper.setMatrixAt(i * 2 + d, c); at(c, c.clone(), 0, -ua, 0, el, p.sit ? -g * .45 : 0); parts.fore.setMatrixAt(i * 2 + d, c); }
+  };
+  let first = true;
+  const step = (dt, t, pl) => { P.forEach((p, i) => { const far = Math.hypot(p.x - pl.x, p.z - pl.z);
+    if (p.walk) { const nx = p.x, nz = p.z + p.dir * .9; p.wait = Math.hypot(nx - pl.x, nz - pl.z) < 1.05; if (!p.wait && !pl.calm) { p.z += p.dir * p.walk * dt; p.ph += dt * p.walk * 4.4; } if (p.z < end0 || p.z > 5) { p.dir *= -1; p.z = Math.max(end0, Math.min(5, p.z)); } const goal = p.dir > 0 ? 0 : Math.PI; p.yaw += Math.atan2(Math.sin(goal - p.yaw), Math.cos(goal - p.yaw)) * Math.min(1, dt * 4); p.x += (p.lane + p.dir * .2 - p.x) * Math.min(1, dt); }
+    if (first || far < 55) pose(p, i, pl.calm ? 0 : t); }); for (const k in parts) parts[k].instanceMatrix.needsUpdate = true; blob.instanceMatrix.needsUpdate = true; first = false; };
+
+  /* parked cars: one body shape, three trims */
+  const side = (pts) => { const s = new T.Shape(); s.moveTo(...pts[0]); for (const p of pts.slice(1)) p.length === 2 ? s.lineTo(...p) : s.quadraticCurveTo(...p); return s; }, ext = (s, w, bv) => { const g = new T.ExtrudeGeometry(s, { depth: w - bv * 2, bevelEnabled: true, bevelThickness: bv, bevelSize: bv * .8, bevelSegments: 4, curveSegments: 10 }); g.translate(0, 0, -(w - bv * 2) / 2); return g.rotateY(-Math.PI / 2); };
+  const body = ext(side([[-2.1, .34], [-2.16, .62, -2.08, .78], [-1.95, .9, -1.2, .94], [1.0, .93], [1.7, .88, 2.02, .72], [2.16, .6, 2.12, .34]]), 1.78, .1), cab = ext(side([[-1.75, .9], [-1.35, 1.36, -.9, 1.4], [.1, 1.42, .3, 1.36], [.62, 1.2, 1.12, .9]]), 1.5, .12), roof = ext(side([[-1.2, 1.36], [-1.0, 1.43, -.7, 1.44], [.02, 1.45, .22, 1.38]]), 1.36, .05);
+  const put = (g, m, L, colors) => { const o = new T.InstancedMesh(g, m, L.length); L.forEach((q, i) => { o.setMatrixAt(i, q); if (colors) o.setColorAt(i, col.set(colors[i % colors.length])); }); o.castShadow = o.receiveShadow = true; o.frustumCulled = false; S.world.add(o); };
+  const std = (o, e) => { const m = patch(new T.MeshStandardMaterial(o)); m.userData.env = e; return m; }, cars = S.cars.map(([x, z, f]) => new T.Matrix4().makeRotationY(f > 0 ? 0 : Math.PI).setPosition(x, 0, z)), paint = ['#a33327', '#e8e6df', '#29425f', '#2c2f33', '#7d8f86', '#c98f2f'];
+  put(body, std({ roughness: .26, metalness: .35 }, 1.25), cars, paint); put(roof, std({ roughness: .26, metalness: .35 }, 1.25), cars, paint); put(cab, std({ color: '#10161a', roughness: .06, metalness: .1 }, 1.5), cars);
+  const wh = [], hub = [], bx = (w, h, d, x, y, z) => new T.BoxGeometry(w, h, d).translate(x, y, z), lampF = mergeGeometries([bx(.42, .12, .06, -.6, .7, 2.19), bx(.42, .12, .06, .6, .7, 2.19)]), lampR = mergeGeometries([bx(.4, .12, .06, -.62, .74, -2.2), bx(.4, .12, .06, .62, .74, -2.2)]), dark = mergeGeometries([bx(1.6, .18, .1, 0, .42, 2.19), bx(1.6, .18, .1, 0, .42, -2.21), bx(.7, .09, .05, 0, .68, 2.2), bx(.2, .11, .09, -.95, .96, .75), bx(.2, .11, .09, .95, .96, .75), bx(1.6, .16, 3.9, 0, .3, 0)]);
+  for (const m of cars) for (const x of [-.8, .8]) for (const z of [-1.32, 1.34]) { const w = m.clone().multiply(new T.Matrix4().makeRotationZ(Math.PI / 2).setPosition(x, .33, z)); wh.push(w); hub.push(m.clone().multiply(new T.Matrix4().makeRotationZ(Math.PI / 2).setPosition(x * 1.03, .33, z))); }
+  put(new T.CylinderGeometry(.33, .33, .22, 28), std({ color: '#15171a', roughness: .85 }, 1), wh); put(new T.CylinderGeometry(.205, .205, .2, 20), std({ color: '#b9bfc1', roughness: .3, metalness: .85 }, 1.1), hub); put(lampF, std({ color: '#e9ebe6', roughness: .15 }, 1.2), cars); put(lampR, std({ color: '#8c1d18', roughness: .2 }, 1.2), cars); put(dark, std({ color: '#1b1e21', roughness: .7 }, 1), cars);
+  for (const [x, z] of S.cars) solids.push({ x0: x - .95, x1: x + .95, z0: z - 2.2, z1: z + 2.2, on: true });
+  return { step, crowd: P };
+};
