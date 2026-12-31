@@ -13,12 +13,17 @@ export const makeGround = (z0, z1) => {
           float zb=step(abs(p.y-gEnd-3.5),1.5)*step(.45,fract(p.x/1.));a=mix(a,vec3(.6),zb*smoothstep(.2,.55,vn(p*4.)));}
         else{vec2 q=p/vec2(1.6);vec2 e=abs(fract(q)-.5);a=vec3(.42,.41,.39)*(.8+.22*h21(floor(q)))*(.82+gG*.34);a*=1.-.5*smoothstep(.488,.496,max(e.x,e.y))*gFar;a*=.86+.2*vn(p*1.3);}
         diffuseColor.rgb=a*mix(1.,.42,rain);}`)
-      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=mix(.94,mix(.5,.2,gPud),rain);')
+      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=mix(.94,mix(.72,.58,gPud),rain); /* lamps glint through the mirror, which never pops, so their own glare stays broad and soft */')
       .replace('#include <opaque_fragment>', `
-       if(gAmt>.003){vec2 p=vW.xz;float z=length(vW-cameraPosition);vec2 uv=gl_FragCoord.xy/gRes;float ru=mix(.022,.003,gPud);vec2 di=(vec2(vn(p*9.),vn(p*9.+31.))-.5)*ru*2.;
+       if(gAmt>.003){vec2 p=vW.xz;float z=length(vW-cameraPosition);vec2 uv=gl_FragCoord.xy/gRes;float ru=mix(.02,.003,gPud);
+        /* ripples finer than a pixel would sparkle as you walk, so they fade out with distance */
+        float fw=max(length(dFdx(p)),length(dFdy(p)));float f1=1.-smoothstep(.12,.45,fw*5.),f2=1.-smoothstep(.12,.45,fw*1.6);
+        vec2 di=((vec2(vn(p*5.),vn(p*5.+31.))-.5)*f1+(vec2(vn(p*1.6+3.),vn(p*1.6+47.))-.5)*f2)*ru;
         float rp=0.;for(int i=0;i<2;i++){float fi=float(i);vec2 c=floor(p*1.9+fi*.5);float s=h21(c+fi*9.),ph=fract(time*(.7+s*.5)+s*7.),r=length(fract(p*1.9+fi*.5)-.3-.4*vec2(s,fract(s*13.)));rp+=sin((r-ph*.45)*64.)*exp(-abs(r-ph*.45)*30.)*(1.-ph);}
-        di+=rp*.009*exp(-z*.12);vec3 r=vec3(0.);float sm=0.,sp=mix(.04,.006,gPud)*(.35+.65*smoothstep(0.,14.,z));
-        for(int i=-3;i<=3;i++){float k=float(i)/3.,wt=exp(-k*k*2.);r+=min(texture2D(gMirror,clamp(uv+di+vec2(k*sp*.12,k*sp),.002,.998)).rgb,vec3(4.))*wt;sm+=wt;}
+        di+=rp*.006*exp(-z*.12)*(1.-smoothstep(.004,.014,fw));vec3 r=vec3(0.);float sm=0.,sp=mix(.045,.008,gPud)*(.35+.65*smoothstep(0.,14.,z));
+        /* read a softer copy of the mirror, matched to the gap between samples, so nothing doubles up or crawls */
+        float ld=log2(max(1.,sp*.3333*float(textureSize(gMirror,0).y)))+.35;
+        for(int i=-3;i<=3;i++){float k=float(i)/3.,wt=exp(-k*k*2.);r+=min(textureLod(gMirror,clamp(uv+di+vec2(k*sp*.12,k*sp),.002,.998),ld).rgb,vec3(4.))*wt;sm+=wt;}
         float cv=clamp(normalize(cameraPosition-vW).y,0.,1.);outgoingLight+=r/sm*mix(.5,1.,gPud)*clamp((.04+.96*pow(1.-cv,4.))*1.2+.05,0.,.9)*gAmt;}
        #include <opaque_fragment>`);
   };

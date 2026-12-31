@@ -22,7 +22,7 @@ const MOOD = {
   sun:  { haze: '#b4c9d6', density: .0024, sun: 4.6, hemi: .55, env: .8, exposure: .86 },
   rain: { haze: '#2b353b', density: .0098, sun: 0, hemi: .4, env: 1.0, exposure: 1.3 },
 };
-const LEVELS = [{ pr: .8, mir: .3, sh: 1024 }, { pr: 1.1, mir: .4, sh: 1024 }, { pr: 1.5, mir: .5, sh: 2048 }, { pr: 2, mir: .6, sh: 2048, post: true }];
+const LEVELS = [{ pr: .8, mir: .3, sh: 1024 }, { pr: 1.1, mir: .5, sh: 1024 }, { pr: 1.5, mir: .5, sh: 2048 }, { pr: 2, mir: .6, sh: 2048, post: true }];
 
 export const createWorld = async ({ canvas, stick, plan, ui, mood, progress, light = false }) => {
   const touch = matchMedia('(pointer:coarse)').matches; clearRooms();
@@ -46,7 +46,7 @@ export const createWorld = async ({ canvas, stick, plan, ui, mood, progress, lig
   const pool = Array.from({ length: light ? 3 : touch ? 5 : 8 }, () => { const l = new T.PointLight('#fff', 0, 10, 1.8); l.userData = { def: null, k: 0 }; world.add(l); return l; });
   const player = makePlayer(cam, canvas, S, stick); player.zMin = end - 40;
   let mix = mood === 'rain' ? 1 : 0, want = mix, envNow = -1, top = light ? 0 : touch ? 2 : 3, level = light ? 0 : 1, auto = true, W = 1, H = 1, pr = 1, comp, bloom, inside = null, shAt = new T.Vector3(1e6, 0, 0), dirty = true;
-  const mirror = new T.WebGLRenderTarget(4, 4, { type: T.HalfFloatType }); G.mirror.value = mirror.texture;
+  const mirror = new T.WebGLRenderTarget(4, 4, { type: T.HalfFloatType, generateMipmaps: true, minFilter: T.LinearMipmapLinearFilter, samples: light || touch ? 0 : 4 }); G.mirror.value = mirror.texture;
   const lerp = (a, b, t) => a + (b - a) * t, ha = new T.Color(MOOD.sun.haze), hb = new T.Color(MOOD.rain.haze);
   const setMood = () => { const k = mix * mix * (3 - 2 * mix), a = MOOD.sun, b = MOOD.rain, m = q => lerp(a[q], b[q], k); U.rain.value = k; U.haze.value.lerpColors(ha, hb, k); U.density.value = m('density'); sun.intensity = a.sun * Math.max(0, 1 - k * 1.7); /* the sun stays switched on at zero: removing a light makes every surface rebuild its shader */ hemi.intensity = m('hemi'); ren.toneMappingExposure = m('exposure'); applyMood(k, m('env')); const e = Math.round(k * (envs.length - 1)); if (e !== envNow) { envNow = e; scene.environment = envs[e]; } S.halos.forEach(([s, l]) => { s.material.opacity = lerp(l.day, l.night, k) * .5; s.visible = s.material.opacity > .02; }); mount.visible = k < .6; };
   const size = () => { W = innerWidth; H = innerHeight; const L = LEVELS[level]; pr = Math.min(devicePixelRatio || 1, L.pr); if (L.pr < 1) pr = L.pr; ren.setPixelRatio(pr); ren.setSize(W, H, false); cam.aspect = W / H; cam.fov = W < H ? 74 : 62; cam.updateProjectionMatrix(); const dw = canvas.width, dh = canvas.height; G.res.value.set(dw, dh); mirror.setSize(Math.max(2, dw * L.mir | 0), Math.max(2, dh * L.mir | 0));
@@ -55,12 +55,12 @@ export const createWorld = async ({ canvas, stick, plan, ui, mood, progress, lig
   addEventListener('resize', size); size(); setMood();
 
   const ctx = { ui, player, sound: Sound, px: 1 }; let act = null, here = null;
-  const lamps = first => { const k = U.rain.value; for (const l of S.lights) { const d = Math.hypot(l.p.x - player.x, l.p.z - player.z, Math.max(0, player.yy - l.p.y)), p = lerp(Math.min(1.3, l.day * 1.9), l.night, k) * l.level * l.power; const fx = -Math.sin(player.yaw), fz = -Math.cos(player.yaw), ahead = ((l.p.x - player.x) * fx + (l.p.z - player.z) * fz) > -4 ? 1 : .35; l.now = p; l.score = p < .05 || d > l.range + 34 ? 0 : p / (12 + d * d) * ahead; }
+  const lamps = first => { const k = U.rain.value; for (const l of S.lights) { const d = Math.hypot(l.p.x - player.x, l.p.z - player.z, Math.max(0, player.yy - l.p.y)), p = lerp(Math.min(1.3, l.day * 1.9), l.night, k) * l.level * l.power; const fx = -Math.sin(player.yaw), fz = -Math.cos(player.yaw), ahead = .8 + .2 * Math.max(-1, Math.min(1, ((l.p.x - player.x) * fx + (l.p.z - player.z) * fz) / 8)), held = pool.some(q => q.userData.def === l && !q.userData.out) ? 1.6 : 1; /* lamps already lit are kept unless another is clearly closer */ l.now = p; l.score = p < .05 || d > l.range + 34 ? 0 : p / (12 + d * d) * ahead * held; }
     const best = [...S.lights].sort((a, b) => b.score - a.score).slice(0, pool.length).filter(l => l.score > 0); for (const l of pool) if (l.userData.def && !best.includes(l.userData.def)) l.userData.out = true; else l.userData.out = false; for (const b of best) if (!pool.some(l => l.userData.def === b)) { const f = pool.find(l => !l.userData.def || (l.userData.out && (l.userData.k < .03 || first))); if (f) { f.userData = { def: b, k: first ? 1 : 0, out: false }; f.position.copy(b.p); f.color.copy(b.c); f.distance = b.range; } } };
   const roomAt = (x, z, y = 1) => S.rooms.find(r => y < r.hi.y + .3 && x > r.lo.x && x < r.hi.x && z > r.lo.z && z < r.hi.z) || null;
 
   let last = performance.now(), time = 0, tk = 0, foot = 0, avg = 12, slow = 0, wet = 0, frames = 0, checks = 3, blank = 0, good = 0;
-  let dead = false; const ROOFS = places.roofs;
+  let shNew = false, dead = false; const ROOFS = places.roofs;
   const frame = now => {
     if (dead) return; requestAnimationFrame(frame); const raw = now - last; last = now; const dt = Math.min(.05, raw / 1000 || .016); time += dt; frames++;
     if (raw < 400) { avg += (raw - avg) * .05; if (auto && frames > 90 && avg > 23) { good = 0; if (++slow > 50 && level > 0) { level--; top = level; slow = 0; avg = 12; frames = 0; size(); ui.quality(level); } } else slow = Math.max(0, slow - 2);
@@ -70,7 +70,7 @@ export const createWorld = async ({ canvas, stick, plan, ui, mood, progress, lig
     player.step(dt); U.time.value = player.calm ? 1 : time; ctx.px = pr * H / 900; inside = roomAt(cam.position.x, cam.position.z, cam.position.y);
     const f = player.moved / .74 | 0; if (f !== foot) { foot = f; Sound.foot(inside?.wood, U.rain.value > .5); }
     if ((tk++ & 7) === 0) { lamps(tk === 1); Sound.mood(U.rain.value, !!inside); }
-    for (const l of pool) { const u = l.userData; u.k += ((u.def && !u.out ? 1 : 0) - u.k) * (1 - Math.exp(-5 * dt)); l.intensity = u.def ? u.def.now * u.k : 0; }
+    for (const l of pool) { const u = l.userData; u.k += ((u.def && !u.out ? 1 : 0) - u.k) * (1 - Math.exp(-(u.out ? 5 : 3) * dt)); l.intensity = u.def ? u.def.now * u.k : 0; }
     for (const q of S.ticks) if (Math.hypot(q.x - player.x, q.z - player.z) < q.near) q.f(dt, time, ctx);
 
     life.step(dt, time, player);
@@ -79,9 +79,11 @@ export const createWorld = async ({ canvas, stick, plan, ui, mood, progress, lig
     let h = null; bd = 1e9; for (const id in spots) { const s = spots[id], d = Math.hypot(s.c.x - player.x, s.c.z - player.z); if (d < s.r && d < bd) { h = s; bd = d; } } if (player.y > 1) h = ROOFS; if (h !== here) { here = h; if (player.on) ui.here(h); }
 
     sky.position.copy(cam.position).setY(0); hills.position.set(cam.position.x * .9, 0, cam.position.z * .9);
-    if ((dirty ||  Math.hypot(shAt.x - player.x, shAt.z - player.z) > 7)) { const s = 92 / sun.shadow.mapSize.x, tx = Math.round(player.x / s) * s, tz = Math.round((player.z - 10 * Math.cos(player.yaw)) / s) * s; sun.target.position.set(tx * .4, 0, tz); sun.position.copy(sun.target.position).addScaledVector(U.sunDir.value, 95); shAt.set(player.x, 0, player.z); dirty = false; ren.shadowMap.needsUpdate = true; }
+    if (sun.intensity > .01 && (dirty || Math.hypot(shAt.x - player.x, shAt.z - player.z) > 7)) { const s = 92 / sun.shadow.mapSize.x, tx = Math.round(player.x / s) * s, tz = Math.round((player.z - 10 * Math.cos(player.yaw)) / s) * s; sun.target.position.set(tx * .4, 0, tz); sun.position.copy(sun.target.position).addScaledVector(U.sunDir.value, 95); shAt.set(player.x, 0, player.z); dirty = false; shNew = true; }
     const w = U.rain.value > .02 ? U.rain.value : 0; G.amount.value = w; rain.visible = w > 0 && !player.calm;
-    if (w && (!inside || tk % 2)) { ground.visible = rain.visible = water.visible = false; const ex = sun.castShadow; world.scale.y = -1; ren.setRenderTarget(mirror); ren.clear(); ren.render(scene, cam); ren.setRenderTarget(null); world.scale.y = 1; ground.visible = water.visible = true; rain.visible = !player.calm; }
+    if (w) { ground.visible = rain.visible = water.visible = false; const ex = sun.castShadow; world.scale.y = -1; ren.setRenderTarget(mirror); ren.clear(); ren.render(scene, cam); ren.setRenderTarget(null); world.scale.y = 1; ground.visible = water.visible = true; rain.visible = !player.calm; }
+    /* shadows are drawn from the upright street, never the flipped one used for reflections */
+    if (shNew) { shNew = false; ren.shadowMap.needsUpdate = true; }
     if (LEVELS[level].post) { bloom.strength = lerp(.1, .3, U.rain.value); comp.render(dt); } else ren.render(scene, cam);
     /* look at the first frames: if they come out blank, step down to a simpler way of drawing */
     if (checks && frames % 12 === 5) { checks--; const g = ren.getContext(), w1 = canvas.width, row = new Uint8Array(w1 * 4); let lo = 255, hi = 0; for (const y of [.3, .5, .7]) { g.readPixels(0, canvas.height * y | 0, w1, 1, g.RGBA, g.UNSIGNED_BYTE, row); for (let i = 1; i < row.length; i += 16) { lo = Math.min(lo, row[i]); hi = Math.max(hi, row[i]); } } if (hi - lo < 5 && !player.moved) { blank++; if (level > 1) { level = LEVELS[level].post ? 2 : 1; size(); } } }
