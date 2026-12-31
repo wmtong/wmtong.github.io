@@ -41,14 +41,14 @@ export const createWorld = async ({ canvas, stick, plan, ui, mood, progress, lig
   Object.assign(sun.shadow.camera, { left: -46, right: 46, top: 46, bottom: -46, near: 1, far: 190 }); world.add(sun, sun.target, hemi);
 
   /* daylight captured from each sky, used for bounce light and reflections */
-  const pm = new T.PMREMGenerator(ren), envs = [0, 1].map(v => { const s = new T.Scene(); s.add(makeSky(0, { value: v })); return pm.fromScene(s, .02, .1, 4000).texture; }); pm.dispose();
+  const pm = new T.PMREMGenerator(ren), envs = (light || touch ? [0, .5, 1] : [0, .25, .5, .75, 1]).map(v => { const s = new T.Scene(); s.add(makeSky(0, { value: v })); return pm.fromScene(s, .02, .1, 4000).texture; }); pm.dispose();
 
   const pool = Array.from({ length: light ? 3 : touch ? 5 : 8 }, () => { const l = new T.PointLight('#fff', 0, 10, 1.8); l.userData = { def: null, k: 0 }; world.add(l); return l; });
   const player = makePlayer(cam, canvas, S, stick); player.zMin = end - 40;
   let mix = mood === 'rain' ? 1 : 0, want = mix, envNow = -1, top = light ? 0 : touch ? 2 : 3, level = light ? 0 : 1, auto = true, W = 1, H = 1, pr = 1, comp, bloom, inside = null, shAt = new T.Vector3(1e6, 0, 0), dirty = true;
   const mirror = new T.WebGLRenderTarget(4, 4, { type: T.HalfFloatType }); G.mirror.value = mirror.texture;
   const lerp = (a, b, t) => a + (b - a) * t, ha = new T.Color(MOOD.sun.haze), hb = new T.Color(MOOD.rain.haze);
-  const setMood = () => { const k = mix * mix * (3 - 2 * mix), a = MOOD.sun, b = MOOD.rain, m = q => lerp(a[q], b[q], k); U.rain.value = k; U.haze.value.lerpColors(ha, hb, k); U.density.value = m('density'); sun.intensity = a.sun * Math.max(0, 1 - k * 1.7); sun.visible = sun.intensity > .01; hemi.intensity = m('hemi'); ren.toneMappingExposure = m('exposure'); applyMood(k, m('env')); const e = k > .5 ? 1 : 0; if (e !== envNow) { envNow = e; scene.environment = envs[e]; } S.halos.forEach(([s, l]) => { s.material.opacity = lerp(l.day, l.night, k) * .5; s.visible = s.material.opacity > .02; }); mount.visible = k < .6; water.material.needsUpdate = false; dirty = true; };
+  const setMood = () => { const k = mix * mix * (3 - 2 * mix), a = MOOD.sun, b = MOOD.rain, m = q => lerp(a[q], b[q], k); U.rain.value = k; U.haze.value.lerpColors(ha, hb, k); U.density.value = m('density'); sun.intensity = a.sun * Math.max(0, 1 - k * 1.7); /* the sun stays switched on at zero: removing a light makes every surface rebuild its shader */ hemi.intensity = m('hemi'); ren.toneMappingExposure = m('exposure'); applyMood(k, m('env')); const e = Math.round(k * (envs.length - 1)); if (e !== envNow) { envNow = e; scene.environment = envs[e]; } S.halos.forEach(([s, l]) => { s.material.opacity = lerp(l.day, l.night, k) * .5; s.visible = s.material.opacity > .02; }); mount.visible = k < .6; };
   const size = () => { W = innerWidth; H = innerHeight; const L = LEVELS[level]; pr = Math.min(devicePixelRatio || 1, L.pr); if (L.pr < 1) pr = L.pr; ren.setPixelRatio(pr); ren.setSize(W, H, false); cam.aspect = W / H; cam.fov = W < H ? 74 : 62; cam.updateProjectionMatrix(); const dw = canvas.width, dh = canvas.height; G.res.value.set(dw, dh); mirror.setSize(Math.max(2, dw * L.mir | 0), Math.max(2, dh * L.mir | 0));
     if (sun.shadow.mapSize.x !== L.sh) { sun.shadow.mapSize.set(L.sh, L.sh); sun.shadow.map?.dispose(); sun.shadow.map = null; dirty = true; }
     if (L.post) { if (!comp) { comp = new EffectComposer(ren, new T.WebGLRenderTarget(dw, dh, { type: T.HalfFloatType })); comp.addPass(new ScenePass(scene, cam)); bloom = new UnrealBloomPass(new T.Vector2(dw / 2, dh / 2), .2, .55, 1.05); comp.addPass(bloom); comp.addPass(new OutputPass()); } comp.setPixelRatio(pr); comp.setSize(W, H); } };
@@ -66,7 +66,7 @@ export const createWorld = async ({ canvas, stick, plan, ui, mood, progress, lig
     if (raw < 400) { avg += (raw - avg) * .05; if (auto && frames > 90 && avg > 23) { good = 0; if (++slow > 50 && level > 0) { level--; top = level; slow = 0; avg = 12; frames = 0; size(); ui.quality(level); } } else slow = Math.max(0, slow - 2);
       /* running easily: step the quality up, one notch at a time */
       if (auto && level < top && frames > 60 && avg < 18.5) { if (++good > 90) { level++; good = 0; frames = 0; checks = 3; size(); } } }
-    if (mix !== want) { mix = player.calm ? want : Math.max(0, Math.min(1, mix + Math.sign(want - mix) * dt / 2.4)); if (Math.abs(mix - want) < .001) mix = want; setMood(); }
+    if (mix !== want) { mix = player.calm ? want : Math.max(0, Math.min(1, mix + Math.sign(want - mix) * dt / 2.8)); if (Math.abs(mix - want) < .001) mix = want; setMood(); }
     player.step(dt); U.time.value = player.calm ? 1 : time; ctx.px = pr * H / 900; inside = roomAt(cam.position.x, cam.position.z, cam.position.y);
     const f = player.moved / .74 | 0; if (f !== foot) { foot = f; Sound.foot(inside?.wood, U.rain.value > .5); }
     if ((tk++ & 7) === 0) { lamps(tk === 1); Sound.mood(U.rain.value, !!inside); }
@@ -79,7 +79,7 @@ export const createWorld = async ({ canvas, stick, plan, ui, mood, progress, lig
     let h = null; bd = 1e9; for (const id in spots) { const s = spots[id], d = Math.hypot(s.c.x - player.x, s.c.z - player.z); if (d < s.r && d < bd) { h = s; bd = d; } } if (player.y > 1) h = ROOFS; if (h !== here) { here = h; if (player.on) ui.here(h); }
 
     sky.position.copy(cam.position).setY(0); hills.position.set(cam.position.x * .9, 0, cam.position.z * .9);
-    if (sun.visible && (dirty || Math.hypot(shAt.x - player.x, shAt.z - player.z) > 7)) { const s = 92 / sun.shadow.mapSize.x, tx = Math.round(player.x / s) * s, tz = Math.round((player.z - 10 * Math.cos(player.yaw)) / s) * s; sun.target.position.set(tx * .4, 0, tz); sun.position.copy(sun.target.position).addScaledVector(U.sunDir.value, 95); shAt.set(player.x, 0, player.z); dirty = false; ren.shadowMap.needsUpdate = true; }
+    if ((dirty ||  Math.hypot(shAt.x - player.x, shAt.z - player.z) > 7)) { const s = 92 / sun.shadow.mapSize.x, tx = Math.round(player.x / s) * s, tz = Math.round((player.z - 10 * Math.cos(player.yaw)) / s) * s; sun.target.position.set(tx * .4, 0, tz); sun.position.copy(sun.target.position).addScaledVector(U.sunDir.value, 95); shAt.set(player.x, 0, player.z); dirty = false; ren.shadowMap.needsUpdate = true; }
     const w = U.rain.value > .02 ? U.rain.value : 0; G.amount.value = w; rain.visible = w > 0 && !player.calm;
     if (w && (!inside || tk % 2)) { ground.visible = rain.visible = water.visible = false; const ex = sun.castShadow; world.scale.y = -1; ren.setRenderTarget(mirror); ren.clear(); ren.render(scene, cam); ren.setRenderTarget(null); world.scale.y = 1; ground.visible = water.visible = true; rain.visible = !player.calm; }
     if (LEVELS[level].post) { bloom.strength = lerp(.1, .3, U.rain.value); comp.render(dt); } else ren.render(scene, cam);
@@ -90,8 +90,10 @@ export const createWorld = async ({ canvas, stick, plan, ui, mood, progress, lig
   player.put({ p: { x: .4, z: .6 }, l: { x: 0, y: 5, z: -60 } }); lamps(true);
   /* prepare shaders with visible progress, but never wait on them for long */
   alive();
-  const list = [...ren.compile(scene, cam)], total = list.length, t0 = performance.now();
-  while (list.length && performance.now() - t0 < 15000) { for (let i = list.length; i--;) { const g = ren.properties.get(list[i]).currentProgram; if (!g || g.isReady()) list.splice(i, 1); } progress(.6 + .4 * (1 - list.length / total)); await new Promise(q => setTimeout(q, 30)); alive(); }
+  /* puddle reflections and the best quality draw into a texture, which needs its own set of shaders: make both sets now so switching modes never stalls */
+  const main = [...ren.compile(scene, cam)].map(m => ren.properties.get(m).currentProgram); ren.setRenderTarget(mirror); const list = [...main, ...[...ren.compile(scene, cam)].map(m => ren.properties.get(m).currentProgram)].filter(Boolean); ren.setRenderTarget(null); const total = list.length, t0 = performance.now();
+  while (list.length && performance.now() - t0 < 15000) { for (let i = list.length; i--;) if (list[i].isReady()) list.splice(i, 1); progress(.6 + .4 * (1 - list.length / total)); await new Promise(q => setTimeout(q, 30)); alive(); }
+  { const r = rain.visible; rain.visible = true; ren.setRenderTarget(mirror); ren.render(scene, cam); ren.setRenderTarget(null); rain.visible = r; }
   canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); dead = true; ui.lost?.(); });
   requestAnimationFrame(frame);
   return { S, life, light, spots, player, stop() { dead = true; player.on = false; }, teleport, use: () => act?.run(ctx), mood: m => { want = m === 'rain' ? 1 : 0; }, quality: q => { auto = q === 'auto'; level = auto ? Math.min(1, top) : +q; good = 0; checks = 3; frames = 0; avg = 12; size(); }, stats: () => ({ blank, programs: ren.info.programs.length, level, avg, calls: ren.info.render.calls, tris: ren.info.render.triangles, lights: S.lights.length, solids: S.solids.length }) };

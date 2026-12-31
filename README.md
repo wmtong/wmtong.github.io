@@ -6,7 +6,7 @@ To try it on your computer, run `python3 -m http.server` in this folder and open
 ## Change things
 - **Words, books, recipes, links:** `content.js`
 - **Add, remove or reorder places:** `street.js`. Take a line out and quiet houses fill the gap.
-- **How sunny and rainy look:** `MOOD` at the top of `engine/world.js`
+- **How light mode (sunny) and dark mode (rainy) look:** `MOOD` at the top of `engine/world.js`
 - **Mini golf holes:** `HOLES` in `places/golf.js`
 
 ## Furniture and models

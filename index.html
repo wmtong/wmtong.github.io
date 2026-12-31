@@ -12,6 +12,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;600;700&family=Young+Serif&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@700&text=%E7%AB%A5&display=swap" rel="stylesheet">
 <style>
+@property --ink{syntax:'<color>';inherits:true;initial-value:#1d2b2b}@property --paper{syntax:'<color>';inherits:true;initial-value:#f7f2e6}@property --soft{syntax:'<color>';inherits:true;initial-value:#51605f}@property --key{syntax:'<color>';inherits:true;initial-value:#26423a}@property --onkey{syntax:'<color>';inherits:true;initial-value:#f7f0dc}@property --veil{syntax:'<color>';inherits:true;initial-value:#e8f0f4}
+.ready-root{transition:--ink 1.6s,--paper 1.6s,--soft 1.6s,--key 1.6s,--onkey 1.6s,--veil 1.6s}
 :root{--ink:#1d2b2b;--paper:#f7f2e6;--soft:#51605f;--key:#26423a;--onkey:#f7f0dc;--veil:#e8f0f4;color-scheme:light}
 :root[data-mood=rain]{--ink:#f2eadb;--paper:#1d2629;--soft:#b9c0bb;--key:#e9b872;--onkey:#231a10;--veil:#1a2327;color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -81,7 +83,7 @@ addEventListener('error',e=>{if(e.message||e.target?.tagName==='SCRIPT')window.t
 <section id="title" class="chip" data-ui><h1>William Tong</h1><p>A small Seattle street with the things I care about on it. Go into any open door.</p><p id="load" role="status">Opening the street</p><div id="prog" aria-hidden="true"><i></i></div><button class="b" id="fix" hidden style="margin-top:14px">Try a lighter version</button><div id="plainl" hidden></div><div id="go" hidden><button class="b" id="in">Walk in</button><button class="b q" id="inq">Without sound</button></div></section>
 <div id="mid"><div id="meter" class="chip" hidden aria-hidden="true"><i id="mv"></i></div><p id="say" class="chip off" role="status"></p><button id="do" class="b" hidden><kbd>E</kbd><span id="dot"></span></button></div>
 <div id="stick" aria-hidden="true"><i></i></div>
-<div id="bar" data-ui><div class="chip" role="group" aria-label="Weather"><button data-set="sun" aria-pressed="false">Sunny</button><button data-set="rain" aria-pressed="false">Rainy</button></div><div class="chip"><button id="snd" aria-pressed="false">Sound off</button><button id="mb" aria-expanded="false" aria-controls="menu">Menu</button></div></div>
+<div id="bar" data-ui><div class="chip" role="group" aria-label="Light or dark mode"><button data-set="sun" aria-pressed="false">Light</button><button data-set="rain" aria-pressed="false">Dark</button></div><div class="chip"><button id="snd" aria-pressed="false">Sound off</button><button id="mb" aria-expanded="false" aria-controls="menu">Menu</button></div></div>
 <nav id="menu" class="chip" data-ui hidden aria-label="Places"><ul id="list"></ul><label for="gfx">Graphics<select id="gfx"><option value="auto">Automatic</option><option value="3">Best</option><option value="2">High</option><option value="1">Medium</option><option value="0">Light</option></select></label><div id="links"></div></nav>
 <section id="card" class="chip" data-ui hidden aria-labelledby="ct"><h2 id="ct"></h2><div id="cb"></div><button class="b" id="cx">Close</button></section>
 <section id="play" data-ui hidden role="dialog" aria-modal="true" aria-labelledby="pt"><div class="chip"><header><h2 id="pt"></h2><button class="b q" id="pc">Back to the store</button></header><div id="ph"></div></div></section>

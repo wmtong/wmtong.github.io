@@ -34,7 +34,7 @@ const PLAIN = { 'no-graphics': 'This browser has 3D graphics turned off or in us
 const build = async light => {
   let cv = $('view'); if (W || cv.dataset.used) { const n = cv.cloneNode(false); cv.replaceWith(n); cv = n; } cv.dataset.used = 1; W?.stop(); W = null; document.body.classList.remove('ready'); $('load').hidden = $('prog').hidden = false;
   W = await createWorld({ canvas: cv, stick: $('stick'), plan, ui, mood, light, progress: p => { $('prog').firstElementChild.style.width = Math.round(4 + p * 96) + '%'; $('load').textContent = light ? 'Starting a lighter version' : p < .6 ? 'Building the street' : 'Turning on the lights'; } });
-  W.mood(mood); $('load').hidden = $('prog').hidden = $('fix').hidden = $('plainl').hidden = true; $('go').hidden = false; document.body.classList.add('ready');
+  W.mood(mood); $('load').hidden = $('prog').hidden = $('fix').hidden = $('plainl').hidden = true; $('go').hidden = false; document.body.classList.add('ready'); root.classList.add('ready-root');
   const order = Object.values(W.spots); $('list').replaceChildren(...order.map(s => { const li = document.createElement('li'), b = document.createElement('button'); b.textContent = s.name; b.onclick = () => { menu(false); closeCard(); if (!W.player.on) enter(); document.body.classList.add('cut'); setTimeout(() => { W.teleport(s.id); document.body.classList.remove('cut'); }, 260); }; li.append(b); return li; }));
   window.__w = W;
 };
