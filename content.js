@@ -5,7 +5,6 @@ export const me = {
   name: 'William Tong',
   links: [
     { label: 'LinkedIn', href: 'https://www.linkedin.com/in/wmtong' },
-    { label: 'wmtong@wustl.edu', href: 'mailto:wmtong@wustl.edu' },
   ],
 };
 
