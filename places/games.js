@@ -9,7 +9,7 @@ export default {
   build(k) {
     const { M } = k, D = 9.5, W = 12; shell(k, { w: W, d: D, tone: '#2c3358', brick: M.brickWhite, name: C.name, sign: 3.6, wall: k.color('#d9cdb4', .9), door: -1 });
     /* chess: one board outside, one inside */
-    const board = (x, z) => { k.cyl(M.iron, x, 0, z, .05, .72); k.cyl(M.iron, x, 0, z, .3, .03); k.box(M.walnut, x, .72, z, .95, .05, .95); chessSet(k, x, .772, z); k.solid(x, z, .85, .85); chair(k, x, z + .85, Math.PI); chair(k, x, z - .85, 0); k.action(x, z, `Play ${C.chess.name}, about ${C.chess.elo}`, chess, { r: 1.8 }); }; board(3.6, 1.35); board(3.2, -3);
+    const board = (x, z) => { k.cyl(M.iron, x, 0, z, .05, .72); k.cyl(M.iron, x, 0, z, .3, .03); k.box(M.walnut, x, .72, z, .95, .05, .95); chessSet(k, x, .772, z); k.solid(x, z, .85, .85); chair(k, x, z + .85, Math.PI); chair(k, x, z - .85, 0); k.action(x, z, `Play ${C.chess.name}`, chess, { r: 1.8 }); }; board(3.6, 1.35); board(3.2, -3);
     /* Will, waiting for a game */
     k.person(3.2, -3.82, { sit: true, ry: 0, shirt: '#4f9c86', pants: '#2c3646', hair: '#17120f', skin: '#e0ac84', tall: 1, look: .42, lean: .2 });
     /* cartridge wall */
