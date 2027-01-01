@@ -1,4 +1,6 @@
-# William Tong's street
+# Will's Way
+
+William Tong's street. To rename it, change `street` at the top of `content.js` and the `<title>` in `index.html`.
 
 A first-person 3D site. Plain JavaScript modules and three.js: no build step, so it runs on GitHub Pages as is.
 To try it on your computer, run `python3 -m http.server` in this folder and open http://localhost:8000.

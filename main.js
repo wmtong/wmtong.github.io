@@ -1,6 +1,6 @@
 /* The page around the world: title, buttons, reading cards, menu. */
 import plan from './street.js';
-import { me } from './content.js';
+import { me, street } from './content.js';
 import { createWorld } from './engine/world.js';
 import { Sound } from './engine/sound.js';
 const $ = i => document.getElementById(i), root = document.documentElement, keep = { get: k => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch { } } };
@@ -45,5 +45,6 @@ const begin = async light => {
 let lostOnce = false; ui.lost = async () => { const at = W && { x: W.player.x, z: W.player.z, on: W.player.on }; if (lostOnce) { $('title').classList.remove('off'); window.trouble('graphics-stopped'); return; } lostOnce = true; ui.say('One moment, switching to a lighter version.'); await new Promise(r => setTimeout(r, 900)); await begin(true); if (W && at?.on) { W.player.x = at.x; W.player.z = at.z; W.player.on = true; } };
 $('fix').onclick = () => { $('fix').hidden = true; begin(true); };
 await Promise.race([Promise.all(['40px "Young Serif"', '600 40px Figtree', '700 40px Figtree'].map(f => document.fonts.load(f)).concat(document.fonts.load('700 40px "Noto Serif TC"', '童'))), new Promise(r => setTimeout(r, 2500))]).catch(() => { });
+$('sn').textContent = street.name; $('sl').textContent = street.line;
 for (const id of ['links', 'plainl']) $(id).replaceChildren(...me.links.map(l => { const a = document.createElement('a'); a.href = l.href; a.textContent = l.label; return a; }));
 await begin(false);

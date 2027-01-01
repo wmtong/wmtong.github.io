@@ -1,4 +1,5 @@
 /* Lays the street out from street.js: places, ordinary shops, trees, lamps and the city behind. */
+import { street } from '../content.js';
 import * as T from '../vendor/three/three.module.min.js';
 import { makeKit } from './kit.js';
 import { M, color, paint, patch, rnd, reseed, glow, print, U } from './materials.js';
@@ -81,6 +82,9 @@ export const buildStreet = async (S, plan, step) => {
     for (const q of list) { if (q.homes) for (let i = 0; i < q.homes; i++) { const c = z - SHOP / 2; jobs.push(() => home(S, side, c, SHOP)); z -= SHOP; } else if (q.shops) for (let i = 0; i < q.shops; i++) { const c = z - SHOP / 2; jobs.push(() => filler(S, side, c, SHOP)); z -= SHOP; } else { const c = z - q.width / 2; keep[s].push([c, q.width]); jobs.push(() => { spots[q.id] = place(S, q, frame(side, c)); }); z -= q.width; } }
     if (miss > 4) { const n = Math.max(1, Math.round(miss / SHOP)); for (let i = 0; i < n; i++) { const c = z - miss / n / 2; jobs.push(() => home(S, side, c, miss / n)); z -= miss / n; } }
   }
+  /* the street's name on a corner post */
+  jobs.push(() => { const k = makeKit(S, new T.Matrix4()), x = -4.62, z = -8.9; k.cyl(M.iron, x, 0, z, .045, 2.95, { n: 12 }); k.cyl(M.iron, x, 0, z, .1, .18, { n: 12 }); k.cyl(M.iron, x, 2.88, z, .065, .1, { n: 12 }); k.solid(x, z, .2, .2);
+    k.box(M.steel, x, 2.93, z, 1.72, .46, .035); for (const s of [1, -1]) k.mesh(new T.PlaneGeometry(1.66, .4), k.sign([{ t: street.name, size: .25, font: 'sans', weight: 700 }], 1.66, .4, { bg: '#0f5c40', fg: '#fbfaf2', px: 500, night: .3 }), x, 3.16, z + s * .0215, { cast: false }).rotateY(s > 0 ? 0 : Math.PI); });
   jobs.push(() => { spots[plan.start.id] = place(S, plan.start, new T.Matrix4().makeRotationY(Math.PI).setPosition(0, 0, 9)); });
   jobs.push(() => { spots[plan.end.id] = place(S, plan.end, new T.Matrix4().setPosition(0, 0, end - 13)); });
   for (let i = 0; i < jobs.length; i++) { jobs[i](); step?.(i / jobs.length); await new Promise(r => setTimeout(r)); }

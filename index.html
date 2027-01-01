@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="./favicon.ico">
-<title>William Tong</title>
-<meta name="claude:search" content="William Tong's personal site: a first-person 3D Seattle street you can walk around freely. Light mode is a clear day with Mt. Rainier over the rooftops, dark mode is a cozy rainy evening. Visitors can go inside Tong Cafe, a garage, wander an empty lot called Dreams to be built, a library, a game store with playable chess, hidden walls to climb, playable mini golf, a tennis court, a lawn facing the mountain and the waterfront. Also known as a 3D homepage, virtual world or walking simulator.">
-<meta name="description" content="William Tong's personal site: a small Seattle street you can walk around.">
+<title>Will’s Way | William Tong</title>
+<meta name="claude:search" content="Will's Way, William Tong's personal site: a first-person 3D Seattle street you can walk around freely. Light mode is a clear day with Mt. Rainier over the rooftops, dark mode is a cozy rainy evening. Visitors can go inside Tong Cafe, a garage, wander an empty lot called Dreams to be built, a library, a game store with playable chess, hidden walls to climb, playable mini golf, a tennis court, a lawn facing the mountain and the waterfront. Also known as a 3D homepage, virtual world or walking simulator.">
+<meta name="description" content="Will's Way is William Tong's personal site: a small Seattle street you can walk around.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;600;700&family=Young+Serif&display=swap" rel="stylesheet">
@@ -80,7 +80,7 @@ addEventListener('error',e=>{if(e.message||e.target?.tagName==='SCRIPT')window.t
 <div id="poster" aria-hidden="true"></div>
 <canvas id="view" aria-label="A 3D Seattle street. Use the menu to jump between places."></canvas>
 <div id="here" class="chip off" role="status"><h2 id="hn"></h2><p id="hl"></p></div>
-<section id="title" class="chip" data-ui><h1>William Tong</h1><p>A small Seattle street with the things I care about on it. Go into any open door.</p><p id="load" role="status">Opening the street</p><div id="prog" aria-hidden="true"><i></i></div><button class="b" id="fix" hidden style="margin-top:14px">Try a lighter version</button><div id="plainl" hidden></div><div id="go" hidden><button class="b" id="in">Walk in</button><button class="b q" id="inq">Without sound</button></div></section>
+<section id="title" class="chip" data-ui><h1 id="sn">Will’s Way</h1><p id="sl">William Tong’s small Seattle street, with the things I care about on it. Go into any open door.</p><p id="load" role="status">Opening the street</p><div id="prog" aria-hidden="true"><i></i></div><button class="b" id="fix" hidden style="margin-top:14px">Try a lighter version</button><div id="plainl" hidden></div><div id="go" hidden><button class="b" id="in">Walk in</button><button class="b q" id="inq">Without sound</button></div></section>
 <div id="mid"><div id="meter" class="chip" hidden aria-hidden="true"><i id="mv"></i></div><p id="say" class="chip off" role="status"></p><button id="do" class="b" hidden><kbd>E</kbd><span id="dot"></span></button></div>
 <div id="stick" aria-hidden="true"><i></i></div>
 <div id="bar" data-ui><div class="chip" role="group" aria-label="Light or dark mode"><button data-set="sun" aria-pressed="false">Light</button><button data-set="rain" aria-pressed="false">Dark</button></div><div class="chip"><button id="snd" aria-pressed="false">Sound off</button><button id="mb" aria-expanded="false" aria-controls="menu">Menu</button></div></div>
