@@ -1,5 +1,6 @@
 /* Furniture and small things any place can use. All take (k, x, z) in local space. */
 import * as T from 'three';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import type { Kit } from '../types';
 export const chair = (k: Kit, x: number, z: number, ry = 0, kind = 'chair') => k.model(kind, x, F, z, { ry });
 export const stool = (k: Kit, x: number, z: number) => k.model('stool', x, F, z);
@@ -31,6 +32,50 @@ export const pendant = (k: Kit, x: number, y: number, z: number, top: number) =>
 };
 export const bench = (k: Kit, x: number, y: number, z: number, ry = 0, len = 1.6) =>
   k.model('bench', x, y, z, { ry, sx: len / 1.16 });
+const cushions = new Map<string, T.BufferGeometry>();
+/* a soft box, kept so matching ones are drawn together */
+const cushion = (w: number, h: number, d: number, r: number) => {
+  const id = [w, h, d, r].map((v) => v.toFixed(3)).join();
+  let g = cushions.get(id);
+  if (!g) {
+    cushions.set(id, (g = new T.BufferGeometry().copy(new RoundedBoxGeometry(w, h, d, 3, r))));
+  }
+  return g;
+};
+/* a couch for n people, facing +z before it is turned by ry */
+export const couch = (k: Kit, x: number, z: number, ry: number, n = 3, hex = '#3f6b62', pillow = '#d9a441') => {
+  const cloth = k.color(hex, 0.95);
+  const c = Math.cos(ry);
+  const s = Math.sin(ry);
+  const seat = 0.68;
+  const w = n * seat;
+  const put = (
+    m: T.Material,
+    a: number,
+    y: number,
+    b: number,
+    size: [number, number, number, number],
+    rx = 0,
+    rz = 0,
+  ) => k.inst(cushion(...size), m, x + a * c + b * s, y, z - a * s + b * c, 1, 1, 1, { ry, rx, rz });
+  put(cloth, 0, 0.24, 0, [w + 0.3, 0.24, 0.86, 0.05]);
+  put(cloth, 0, 0.5, -0.36, [w + 0.3, 0.62, 0.18, 0.07]);
+  for (const e of [-1, 1]) {
+    put(cloth, e * (w / 2 + 0.09), 0.39, 0.02, [0.2, 0.46, 0.86, 0.07]);
+    for (const f of [-0.34, 0.34]) {
+      const a = e * (w / 2);
+      k.cyl(k.M.walnut, x + a * c + f * s, 0, z - a * s + f * c, 0.022, 0.13, { top: 1.4, n: 10 });
+    }
+  }
+  for (let i = 0; i < n; i++) {
+    const a = (i - (n - 1) / 2) * seat;
+    put(cloth, a, 0.42, 0.08, [seat - 0.02, 0.17, 0.66, 0.06]);
+    put(cloth, a, 0.68, -0.2, [seat - 0.03, 0.44, 0.17, 0.07], -0.16);
+  }
+  put(k.color(pillow, 0.95), w / 2 - 0.2, 0.66, -0.02, [0.38, 0.38, 0.13, 0.06], -0.3, 0.18);
+  const turned = Math.abs(s) > 0.5;
+  k.solid(x, z, turned ? 0.86 : w + 0.3, turned ? w + 0.3 : 0.86);
+};
 export const books = (k: Kit, x: number, y: number, z: number, w: number, ry = 0) => {
   let a = 0;
   while (a < w - 0.03) {

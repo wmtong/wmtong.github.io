@@ -4,7 +4,7 @@ import { me, street } from './content';
 import { createWorld } from './engine/world';
 import { Sound } from './engine/sound';
 import { byId, keep, wait } from './dom';
-import type { Card, GameModule, Mood, Named, Quit, UI } from './types';
+import type { Card, GameModule, Hud, Mood, Named, Quit, UI } from './types';
 import type { World } from './engine/world';
 
 const root = document.documentElement;
@@ -13,6 +13,7 @@ let mood: Mood = 'sun';
 let chosen = keep.get('mood');
 let sayT = 0;
 let promptNow = '';
+let stopAim: (() => void) | null = null;
 const system = (): Mood => {
   const t = root.dataset.theme;
   return (t ? t === 'dark' : matchMedia('(prefers-color-scheme:dark)').matches) ? 'rain' : 'sun';
@@ -114,6 +115,19 @@ const ui: UI = {
       byId('mv').style.transform = `scaleX(${v})`;
     }
   },
+  hud(h: Hud | null) {
+    document.body.classList.toggle('aim', !!h);
+    byId('hud').hidden = !h;
+    stopAim = h?.leave ?? null;
+    for (const [id, t] of [
+      ['hs', h?.big ?? ''],
+      ['ht', h?.small ?? ''],
+    ]) {
+      if (byId(id).textContent !== t) {
+        byId(id).textContent = t;
+      }
+    }
+  },
   async play(load: () => Promise<GameModule>, options?: object) {
     if (!W) {
       return;
@@ -147,6 +161,7 @@ const endGame = () => {
     .then(() => old.forEach((n) => n.remove()));
 };
 byId('pc').onclick = endGame;
+byId('hx').onclick = () => stopAim?.();
 const closeCard = () => {
   byId('card').hidden = true;
 };
@@ -168,6 +183,8 @@ addEventListener('keydown', (e) => {
   if (e.code === 'Escape') {
     if (quit) {
       endGame();
+    } else if (stopAim) {
+      stopAim();
     } else if (!byId('card').hidden) {
       closeCard();
     } else {
@@ -293,6 +310,7 @@ ui.lost = async () => {
     return;
   }
   lostOnce = true;
+  ui.hud(null);
   ui.say('One moment, switching to a lighter version.');
   await wait(900);
   await begin(true);

@@ -223,6 +223,15 @@ export interface Hop {
   t: number;
   d: number;
 }
+/** A quick swipe, for throwing things. */
+export interface Flick {
+  /** speed right and up, in screen heights a second */
+  vx: number;
+  vy: number;
+  /** where you see from, and the way the swipe is headed, in the world */
+  eye: T.Vector3;
+  dir: T.Vector3;
+}
 export interface Player {
   x: number;
   z: number;
@@ -248,6 +257,8 @@ export interface Player {
   sp?: T.Vector3;
   hop: Hop | null;
   climb: object | null;
+  /** set this while seated and swipes throw things instead of looking around */
+  flick: ((f: Flick) => void) | null;
   keys: Record<string, number>;
   face(l: Point): void;
   look(dx: number, dz: number, up: number): void;
@@ -268,6 +279,13 @@ export interface GameModule {
   title: string;
   default(host: HTMLElement, options?: object): Quit;
 }
+/** The score at the top of the screen while you play something on the street. */
+export interface Hud {
+  big: string;
+  small: string;
+  /** what the X does */
+  leave(): void;
+}
 export interface UI {
   prompt(t: string): void;
   here(s: Named | null): void;
@@ -275,6 +293,7 @@ export interface UI {
   card(c: Card): void;
   /** a bar from 0 to 1, with a mark at `at`; null hides it */
   meter(v: number | null, at?: number): void;
+  hud(h: Hud | null): void;
   play(load: () => Promise<GameModule>, options?: object): Promise<void>;
   quality(level: string): void;
   lost?(): void | Promise<void>;

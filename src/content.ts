@@ -57,10 +57,6 @@ export const games = {
   name: 'Entertainment Room',
   line: 'Video games on one side, everything else on the other.',
   chess: { name: 'Will', elo: 2400 },
-  favorites: [
-    { title: 'Pokémon Emerald', note: '' },
-    { title: 'Chess', note: 'There’s a board set up. Play it.' },
-  ] as Item[],
 };
 /* The four plots in the empty lot. Fill in title and note when a dream has a name. */
 export interface Dream {

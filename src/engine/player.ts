@@ -1,5 +1,5 @@
 /* Walking and looking: keys, mouse, wheel, touch stick. Circle against boxes for walls. */
-import type * as T from 'three';
+import * as T from 'three';
 import type { Player, Roof, Seat, Store } from '../types';
 export const makePlayer = (cam: T.PerspectiveCamera, cv: HTMLCanvasElement, S: Store, stick: HTMLElement): Player => {
   const P = {
@@ -11,6 +11,7 @@ export const makePlayer = (cam: T.PerspectiveCamera, cv: HTMLCanvasElement, S: S
     vz: 0,
     eye: 1.64,
     seat: null,
+    flick: null,
     on: false,
     moved: 0,
     touch: false,
@@ -63,22 +64,57 @@ export const makePlayer = (cam: T.PerspectiveCamera, cv: HTMLCanvasElement, S: S
   addEventListener(
     'wheel',
     (e) => {
-      if (P.on && !e.ctrlKey && !(e.target as HTMLElement).closest?.('[data-ui]')) {
+      if (P.on && !P.flick && !e.ctrlKey && !(e.target as HTMLElement).closest?.('[data-ui]')) {
         push = Math.max(-5, Math.min(5, push - e.deltaY * (e.deltaMode ? 0.16 : 0.006)));
       }
     },
     { passive: true },
   );
+  /* a flick is the last moment of a swipe: how fast it was going, and where it was headed */
+  const SWIPE = 90;
+  let swipe: { id: number; at: [x: number, y: number, t: number][] } | null = null;
+  const release = (e: PointerEvent) => {
+    const at = swipe!.at;
+    swipe = null;
+    at.push([e.clientX, e.clientY, e.timeStamp]);
+    const now = at.at(-1)!;
+    const then = at.findLast((q) => now[2] - q[2] >= SWIPE) ?? at[0];
+    const dt = Math.max(8, now[2] - then[2]) / 1000;
+    const vx = (now[0] - then[0]) / dt;
+    const vy = (then[1] - now[1]) / dt;
+    const h = innerHeight;
+    if (vy < h * 0.35 || Math.hypot(now[0] - at[0][0], now[1] - at[0][1]) < 24) {
+      return;
+    }
+    /* it carries on a little past your finger */
+    const px = now[0] + vx * 0.07;
+    const py = now[1] - vy * 0.07;
+    const dir = new T.Vector3((px / innerWidth) * 2 - 1, 1 - (py / h) * 2, 0.5)
+      .unproject(cam)
+      .sub(cam.position)
+      .normalize();
+    P.flick?.({ vx: vx / h, vy: vy / h, eye: cam.position.clone(), dir });
+  };
   const pt = new Map<number, [number, number]>();
   cv.addEventListener('pointerdown', (e) => {
     if (!P.on) {
       return;
     }
     P.touch = e.pointerType !== 'mouse';
-    pt.set(e.pointerId, [e.clientX, e.clientY]);
     cv.setPointerCapture(e.pointerId);
+    if (P.flick) {
+      swipe ??= { id: e.pointerId, at: [[e.clientX, e.clientY, e.timeStamp]] };
+      return;
+    }
+    pt.set(e.pointerId, [e.clientX, e.clientY]);
   });
   cv.addEventListener('pointermove', (e) => {
+    if (swipe?.id === e.pointerId) {
+      for (const q of [...(e.getCoalescedEvents?.() ?? []), e]) {
+        swipe.at.push([q.clientX, q.clientY, q.timeStamp]);
+      }
+      return;
+    }
     const q = pt.get(e.pointerId);
     if (!q) {
       return;
@@ -90,7 +126,15 @@ export const makePlayer = (cam: T.PerspectiveCamera, cv: HTMLCanvasElement, S: S
     q[1] = e.clientY;
   });
   for (const n of ['pointerup', 'pointercancel'] as const) {
-    cv.addEventListener(n, (e) => pt.delete(e.pointerId));
+    cv.addEventListener(n, (e) => {
+      pt.delete(e.pointerId);
+      if (swipe?.id === e.pointerId) {
+        if (n === 'pointerup' && P.flick) {
+          release(e);
+        }
+        swipe = null;
+      }
+    });
   }
   const knob = stick.firstElementChild as HTMLElement;
   let sid: number | null = null;
@@ -232,7 +276,9 @@ export const makePlayer = (cam: T.PerspectiveCamera, cv: HTMLCanvasElement, S: S
   P.keys = keys;
   P.step = (dt) => {
     const e = (r: number) => 1 - Math.exp(-r * dt);
-    ty += ((keys.tl ? 1 : 0) - (keys.tr ? 1 : 0)) * 1.9 * dt;
+    if (!P.flick) {
+      ty += ((keys.tl ? 1 : 0) - (keys.tr ? 1 : 0)) * 1.9 * dt;
+    }
     P.yaw += (ty - P.yaw) * e(16);
     P.pit += (tp - P.pit) * e(16);
     if (P.touch && jy < -0.3) {

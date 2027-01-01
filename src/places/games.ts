@@ -1,10 +1,13 @@
 /* The Entertainment Room. The left half is video games, the right half is games you play with your hands. */
+import * as T from 'three';
 import type { Ctx, Kit, Place } from '../types';
 import { games as C } from '../content';
 import { shell } from '../engine/shell';
-import { chair, chessSet, plant, pendant } from '../engine/props';
-import { hoops, darts } from './fun';
+import { chair, chessSet, couch, plant, pendant } from '../engine/props';
+import { darts } from './darts';
+import { hoops } from './hoops';
 const chess = (c: Ctx) => c.ui.play(() => import('../games/chess'), C.chess);
+const words = (c: Ctx) => c.ui.play(() => import('../games/words'));
 const cart = (c: Ctx) => c.ui.play(() => import('../games/cartridge'));
 const tv = (c: Ctx) => c.ui.play(() => import('../games/console'));
 const place: Place = {
@@ -55,34 +58,87 @@ const place: Place = {
     });
     /* hands on */
     hoops(k, 4.45, -D + 0.1);
-    darts(k, 5.86, -3);
-    /* cartridge wall */
-    const tones = ['#b3392f', '#2f5fa8', '#d8a92f', '#3f8a55', '#6f4b8f', '#c86f3a', '#d9d4c6', '#2a2d33'];
-    for (let r = 0; r < 5; r++) {
-      const y = 0.3 + r * 0.5;
-      k.box(M.oak, -5.65, y, -5.3, 0.3, 0.03, 6.4);
-      for (let z = -8.4; z < -2.2;) {
-        const w = k.rnd(0.17, 0.1);
-        const q = k.rnd();
-        if (q < 0.88) {
-          k.box(k.color(tones[k.rnd(8) | 0], 0.45), -5.68, y + 0.03, z, 0.2, 0.26, w * 0.86);
-          k.box(M.cream, -5.575, y + 0.1, z, 0.004, 0.11, w * 0.56);
-        }
-        z += w + (q > 0.9 ? 0.2 : 0.01);
+    darts(k, 5.86, -3, C.chess.name);
+    /* word hunt, on a round table */
+    const wx = 1.4;
+    const wz = -5.85;
+    k.cyl(M.iron, wx, 0, wz, 0.05, 0.72);
+    k.cyl(M.iron, wx, 0, wz, 0.3, 0.03);
+    k.cyl(M.walnut, wx, 0.72, wz, 0.52, 0.05, { n: 36 });
+    k.box(k.color('#5f8f5a', 0.8), wx, 0.77, wz, 0.5, 0.03, 0.5);
+    [...'WILLSWAYWORDHUNT'].forEach((t, i) => {
+      const tx = wx + ((i % 4) - 1.5) * 0.115;
+      const tz = wz + ((i >> 2) - 1.5) * 0.115;
+      k.box(k.color('#e8cf9f', 0.7), tx, 0.8, tz, 0.1, 0.022, 0.1);
+      k.mesh(
+        new T.PlaneGeometry(0.09, 0.09),
+        k.sign([{ t, size: 0.07, font: 'sans', weight: 700, y: 0.54 }], 0.09, 0.09, {
+          bg: '#e8cf9f',
+          fg: '#33230f',
+          px: 700,
+          night: 0.2,
+        }),
+        tx,
+        0.8235,
+        tz,
+        { rx: -Math.PI / 2, cast: false },
+      );
+    });
+    k.solid(wx, wz, 0.85, 0.85);
+    chair(k, wx, wz + 0.88, Math.PI);
+    chair(k, wx, wz - 0.88, 0);
+    k.action(wx, wz, 'Play word hunt', words, { r: 1.4 });
+    /* couches: one pair around the TV, one pair by the window */
+    const sit = (x: number, z: number, ry: number, n: number, hex: string, pillow: string) => {
+      couch(k, x, z, ry, n, hex, pillow);
+      const a = Math.sin(ry);
+      const b = Math.cos(ry);
+      const seat = k.seat(x + a * 0.1, 1.16, z + b * 0.1, x + a * 3, 1.05, z + b * 3);
+      k.action(
+        x + a * 0.75,
+        z + b * 0.75,
+        (c) => (c.player.seat ? 'Get up' : 'Sit down'),
+        (c) => (c.player.seat ? (c.player.seat = null) : c.player.sit(seat)),
+        { r: 0.95 },
+      );
+    };
+    sit(-3.4, -5.3, Math.PI, 3, '#3f5f86', '#d9a441');
+    sit(-5.38, -7.15, Math.PI / 2, 2, '#3f5f86', '#c8452f');
+    sit(-5.38, -2.55, Math.PI / 2, 3, '#a8583a', '#ecdcb9');
+    sit(-2.75, -2.55, -Math.PI / 2, 2, '#a8583a', '#2c3358');
+    k.box(k.color('#c9b48c', 1), -4.05, 0.02, -2.55, 2.6, 0.012, 2.5);
+    k.box(M.oak, -4.05, 0.36, -2.55, 0.55, 0.05, 1.05);
+    for (const a of [-1, 1]) {
+      for (const b of [-1, 1]) {
+        k.box(M.walnut, -4.05 + a * 0.22, 0, -2.55 + b * 0.46, 0.05, 0.36, 0.05);
       }
     }
-    k.solid(-5.65, -5.3, 0.4, 6.5);
-    k.panel(
-      k.sign([{ t: 'Old favorites', size: 0.2 }], 1.8, 0.32, { bg: '#2c3358', fg: '#f1e3c4', px: 400, night: 0.4 }),
-      -5.8,
-      3.0,
-      -5.3,
-      1.8,
-      0.32,
-      { ry: Math.PI / 2 },
-    );
-    k.action(-4.7, -4.4, 'Look at the favorites', (c) => c.ui.card({ title: 'Old favorites', items: C.favorites }), {
-      r: 1.6,
+    k.solid(-4.05, -2.55, 0.55, 1.05);
+    plant(k, -4.05, 0.41, -2.3, 0.55);
+    /* three prints where the shelf was */
+    [
+      ['#e7d3a8', '#c8452f', '#2c3358'],
+      ['#2c3358', '#ecdcb9', '#d9a441'],
+      ['#dfe3d3', '#3f6b62', '#c86f3a'],
+    ].forEach(([bg, one, two], i) => {
+      const art = k.paint(300, 400, (c) => {
+        c.fillStyle = bg;
+        c.fillRect(0, 0, 300, 400);
+        c.fillStyle = one;
+        c.beginPath();
+        c.arc(150, 150 + i * 30, 88, 0, 7);
+        c.fill();
+        c.fillStyle = two;
+        c.beginPath();
+        c.moveTo(0, 400);
+        c.lineTo(0, 300 - i * 20);
+        c.quadraticCurveTo(110, 190 + i * 30, 300, 310 - i * 30);
+        c.lineTo(300, 400);
+        c.fill();
+      });
+      const pz = -4.1 - i * 1.15;
+      k.box(M.walnut, -5.86, 1.35, pz, 0.04, 1.2, 0.92);
+      k.panel(k.print(art, 0.05, 0.25), -5.835, 1.39, pz, 0.84, 1.12, { ry: Math.PI / 2 });
     });
     /* the television, with a console and two beanbags */
     const scr = k.print(
