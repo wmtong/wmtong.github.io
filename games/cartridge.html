@@ -1,12 +1,12 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Game Boy</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Game Boy and DS</title>
 <!-- Game files come from visitors' own devices, so this page is locked down: only the site's own scripts run, and it can't contact anywhere else. -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; connect-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; base-uri 'none'; form-action 'none'">
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;600;700&family=Young+Serif&display=swap" rel="stylesheet">
 <link href="handheld.css" rel="stylesheet"></head><body>
 <template id="xicon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" stroke-width="3.4"/></svg></template>
-<main id="shelf"><h1>Your games</h1><p id="lead">Add a Game Boy Advance game you own and it will sit here, ready for next time.</p><p id="err" role="status"></p>
-<ul id="carts"><li id="addli"><input class="file" type="file" id="f" accept=".gba,.agb,.bin"><label class="add" for="f"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add a game<small>.gba file</small></label></li></ul>
+<main id="shelf"><h1>Your games</h1><p id="lead">Add a Game Boy Advance or DS game you own and it will sit here, ready for next time.</p><p id="err" role="status"></p>
+<ul id="carts"><li id="addli"><input class="file" type="file" id="f" accept=".gba,.agb,.bin,.nds,.srl"><label class="add" for="f"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add a game<small>.gba or .nds</small></label></li></ul>
 <p id="note">Games stay in this browser. Nothing is uploaded.</p></main>
 <section id="game" hidden>
 <div id="top"><button id="back" aria-label="Back to your games" title="Your games"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button id="pause" aria-label="Pause" aria-pressed="false" title="Pause"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button><div id="speed"><label for="sp">Speed</label><input type="range" id="sp" min="0.5" max="10" step="0.5" value="1"><button id="sv" aria-label="Back to normal speed" title="Back to 1x">1x</button></div><button id="mute" aria-label="Mute" aria-pressed="false" title="Mute"><svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5V5.5L7.5 9.5zM16 9.5a4 4 0 0 1 0 5M18.5 7a8 8 0 0 1 0 10"/></svg></button><button id="more" aria-label="Controls and saves" aria-expanded="false" title="Controls and saves"><svg viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3.6"/></svg></button><button id="fs" aria-label="Full screen" title="Full screen" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>

@@ -23,8 +23,8 @@ export default {
     k.action(x, z + 1.35, 'Turn on the TV', tv, { r: 2.2 });
     /* the Game Boy, on its own counter */
     const cx = .35, cz = -D + .55; k.box(M.walnut, cx, 0, cz, 1.9, .95, .75); k.box(M.oak, cx, .95, cz, 2, .05, .85); k.solid(cx, cz, 2, .9); k.box(k.color('#5b5f9c', .4), cx, 1.02, cz + .1, .42, .25, .05, { rx: -.6 }); k.box(k.glow('#8fb8ff', .6, 1.2), cx, 1.055, cz + .13, .2, .14, .053, { rx: -.6 });
-    k.panel(k.sign([{ t: 'Game Boy', size: .15 }], 1.1, .25, { bg: '#f1e3c4', fg: '#2c3358', px: 600, night: .4 }), cx, .56, cz + .38, 1.1, .25); plant(k, cx + .7, 1, cz - .05, .7);
-    k.action(cx, cz + 1.05, 'Play the Game Boy', cart, { r: 1.7 });
+    k.panel(k.sign([{ t: 'Game Boy & DS', size: .15 }], 1.4, .25, { bg: '#f1e3c4', fg: '#2c3358', px: 600, night: .4 }), cx, .56, cz + .38, 1.4, .25); plant(k, cx + .7, 1, cz - .05, .7);
+    k.action(cx, cz + 1.05, 'Play the Game Boy or DS', cart, { r: 1.7 });
     k.box(k.color('#6a7196', 1), x, .02, -6.9, 3, .012, 2.7); k.box(k.color('#8a4a3f', 1), 1.55, .02, -3, 2.3, .012, 2.7);
     for (const [a, b] of [[-3, -3], [1.55, -2.4], [-2.2, -6.4], [1.2, -6.4]]) pendant(k, a, 2.6, b, 4.2, k.color('#c86f3a', .4)); k.light(-2.6, 2.5, -4.6, '#ffc88e', 13, { range: 9, day: .5 }); k.light(2.2, 2.5, -4.6, '#ffc88e', 12, { range: 8, day: .45 });
   },

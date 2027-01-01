@@ -6,7 +6,7 @@ export const frame = (host, page, name) => {
   const show = on => { full = on; box.classList.toggle('full', on); try { f.contentWindow.isFull?.(on); f.contentWindow.focus(); } catch { /* still loading */ } };
   const set = on => { show(on); if (on) box.requestFullscreen?.({ navigationUI: 'hide' })?.catch(() => { }); else if (document.fullscreenElement) document.exitFullscreen().catch(() => { }); };
   const left = () => { if (!document.fullscreenElement && full) show(false); }; document.addEventListener('fullscreenchange', left);
-  f.onload = () => { try { const w = f.contentWindow; w.setFull = () => set(!full); w.focus(); w.addEventListener('keydown', e => { if (e.code !== 'Escape') return; if (full) set(false); else dispatchEvent(new KeyboardEvent('keydown', { code: 'Escape' })); }); } catch { /* the close button still works */ } };
+  f.onload = () => { try { const w = f.contentWindow; w.setFull = () => set(!full); if (full) w.isFull?.(true); w.focus(); w.addEventListener('keydown', e => { if (e.code !== 'Escape') return; if (full) set(false); else dispatchEvent(new KeyboardEvent('keydown', { code: 'Escape' })); }); } catch { /* the close button still works */ } };
   f.src = new URL(page, import.meta.url);
   return () => { document.removeEventListener('fullscreenchange', left); if (full) set(false); box.classList.remove('wide'); try { return f.contentWindow.keepSave?.(); } catch { /* nothing to save */ } };
 };

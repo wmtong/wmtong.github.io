@@ -18,7 +18,7 @@ To try it on your computer, run `python3 -m http.server` in this folder and open
 
 ## Entertainment Room
 - The room is `places/games.js`; the basketball shoot-out and darts are in `places/fun.js`.
-- The Game Boy is `games/player.js` and the TV console (Super Nintendo, Genesis) is `games/tv.js`. Visitors add their own game files, which stay in their browser.
+- The Game Boy is `games/player.js`, the DS is `games/ds.js` (both on one shelf) and the TV console (Super Nintendo, Genesis) is `games/tv.js`. Visitors add their own game files, which stay in their browser.
 - Don't put game files you don't have the right to share in this repository: everything here is public.
 
 ## Hidden climbing walls
@@ -48,4 +48,5 @@ There is space for 8 indoor rooms; raise `ROOMS` in `engine/materials.js` for mo
 ## Folders
 `engine/` the world, `places/` one file each, `games/` things that open full screen.
 
+- DS: melonDS (GPL-3.0), built by EmulatorJS
 - TV console: Nostalgist (MIT), RetroArch (GPL-3.0), Snes9x and Genesis Plus GX (free for non-commercial use). Details in `vendor/retro/README.txt`

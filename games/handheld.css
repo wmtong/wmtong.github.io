@@ -37,3 +37,6 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke
 @media(max-height:430px){.tv #ab{width:132px;height:132px}.tv #ab button{width:48px;height:48px}.tv #ab [data-k=x],.tv #ab [data-k=b]{left:42px}.tv #ab [data-k=y],.tv #ab [data-k=a]{top:42px}}
 .tv #glass{--r:.75}@media(max-width:620px) and (orientation:portrait){.tv #glass{max-height:calc((100vw - 44px)*.75 + 24px)}}
 .tv canvas{outline:none}
+
+/* the DS: two screens in one window; --a is their shape together */
+.ds #dev{background:#9aa3ad;box-shadow:inset 0 3px 0 #c3cad1,inset 0 -5px 0 #6d7680}.ds #glass{padding:8px;border-radius:14px;max-height:none!important;background:#000}.ds canvas{--w:min(100cqw,100cqh*var(--a,.6667));position:absolute;inset:0;margin:auto;width:var(--w)!important;height:calc(var(--w)/var(--a,.6667))!important;aspect-ratio:auto;border-radius:4px;touch-action:none;outline:none}.ds .sh,.ds #m button{background:#5c6570}.ds #d i{background:#22262b}.ds #menu{max-height:calc(100dvh - 70px);overflow:auto}

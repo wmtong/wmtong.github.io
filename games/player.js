@@ -1,11 +1,13 @@
-/* The Game Boy: a shelf of the visitor's own games, and the handheld that plays them. Runs inside cartridge.html. */
+/* The handhelds: a shelf of the visitor's own games, and the Game Boy Advance that plays .gba files. DS games (.nds) open in ds.html. Runs inside cartridge.html. */
 {
 const $ = i => document.getElementById(i), body = document.body, MAX = 32 * 1048576; /* the biggest a real cartridge gets */
 const bios = Uint8Array.from(atob('BgAA6v7//+oFAADq/v//6v7//+oAAKDhDAAA6v7//+oC86DjAABd4wHToAMg0E0CAEAt6QIAXuUEAFDjCQAACwUAUOMHAAALAEC96A7wsOEPUC3pAQOg4wDgj+IE8BDlD1C96ATwXuIQQC3pBNBN4rAQzeEBQ6DjAkyE4rAA1OGyAM3hsBDd4QEAgOGwAMThAUOg4x8AoOMA8CnhAACg4wEDxOXTAKDjAPAp4bgAVOGwEN3hABAR4AAQIRC4EEQR8///CgFDoOMCTITisgDd4bAAxOEE0I3iEIC96A=='), c => c.charCodeAt(0)).buffer;
 const keep = { get: k => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch { } } };
 let g = null, now = null, loop = 0, speed = 1, muted = keep.get('gbamute') === '1', held = false;
 
-const shelf = makeShelf({ db: 'cartridge', max: MAX, bad: 'That doesn\u2019t look like a Game Boy Advance game file.', big: 'That file is too big to be a Game Boy Advance game.', play: (d, name) => start(d, name) }), nice = shelf.nice, say = shelf.say;
+const isDS = name => /\.(nds|srl)$/i.test(name);
+const openDS = async (d, name) => { const v = new DataView(d); if (d.byteLength < 32768 || v.getUint16(0x15C, true) !== 0xCF56) return say('That doesn\u2019t look like a DS game file.'); say('Opening'); if (await shelf.put(name, d)) location.replace('ds.html#' + encodeURIComponent(name)); else say('DS games need this browser\u2019s storage, which is off or full.'); };
+const shelf = makeShelf({ db: 'cartridge', max: name => isDS(name) ? 512 * 1048576 : MAX, bad: 'That doesn\u2019t look like a Game Boy Advance or DS game file.', big: 'That file is too big to be a game for these.', play: (d, name) => isDS(name) ? openDS(d, name) : start(d, name) }), nice = shelf.nice, say = shelf.say;
 
 /* ---- playing ---- */
 const stop = why => { keepSave(); loop++; g?.pause(); $('game').hidden = true; $('shelf').hidden = false; menu(false); say(why || ''); shelf.show(); };
