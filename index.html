@@ -64,8 +64,8 @@ select{min-height:44px;font-size:16px;border-radius:8px;border:2px solid var(--k
 body:has(#card:not([hidden])) #do,body:has(#menu:not([hidden])) #do{display:none}
 @media(max-height:480px){#play>.chip{padding:12px 16px}#play header{margin-bottom:8px}#play h2{font-size:22px}#card{max-height:calc(100dvh - 84px);top:auto;bottom:12px;transform:none}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-#poster{position:fixed;inset:0;background:center/cover no-repeat url(img/sunny.jpg);transition:opacity 1.2s}
-:root[data-mood=rain] #poster{background-image:url(img/rainy.jpg)}
+#poster{position:fixed;inset:0;background:center/cover no-repeat url(/img/sunny.jpg);transition:opacity 1.2s}
+:root[data-mood=rain] #poster{background-image:url(/img/rainy.jpg)}
 .ready #poster{opacity:0}
 #prog{height:8px;margin-top:12px;border-radius:4px;overflow:hidden;background:color-mix(in srgb,var(--ink) 16%,transparent)}#prog i{display:block;height:100%;width:4%;background:var(--key);transition:width .3s}
 </style>
@@ -87,6 +87,6 @@ addEventListener('error',e=>{if(e.message||e.target?.tagName==='SCRIPT')window.t
 <nav id="menu" class="chip" data-ui hidden aria-label="Places"><ul id="list"></ul><label for="gfx">Graphics<select id="gfx"><option value="auto">Automatic</option><option value="3">Best</option><option value="2">High</option><option value="1">Medium</option><option value="0">Light</option></select></label><div id="links"></div></nav>
 <section id="card" class="chip" data-ui hidden aria-labelledby="ct"><h2 id="ct"></h2><div id="cb"></div><button class="b" id="cx">Close</button></section>
 <section id="play" data-ui hidden role="dialog" aria-modal="true" aria-labelledby="pt"><div class="chip"><header><h2 id="pt"></h2><button id="pc" aria-label="Close"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button></header><div id="ph"></div></div></section>
-<script type="module" src="./main.js"></script>
+<script type="module" src="/src/main.ts"></script>
 </body>
 </html>

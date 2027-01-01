@@ -3,7 +3,7 @@
 <!-- Game files come from visitors' own devices, so this page is locked down: only the site's own scripts run, and it can't contact anywhere else. -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; connect-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; base-uri 'none'; form-action 'none'">
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;600;700&family=Young+Serif&display=swap" rel="stylesheet">
-<link href="handheld.css" rel="stylesheet"></head><body>
+<link href="/src/games/handheld.css" rel="stylesheet"></head><body>
 <template id="xicon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" stroke-width="3.4"/></svg></template>
 <main id="shelf"><h1>Your games</h1><p id="lead">Add a Game Boy Advance or DS game you own and it will sit here, ready for next time.</p><p id="err" role="status"></p>
 <ul id="carts"><li id="addli"><input class="file" type="file" id="f" accept=".gba,.agb,.bin,.nds,.srl"><label class="add" for="f"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add a game<small>.gba or .nds</small></label></li></ul>
@@ -13,22 +13,21 @@
 <div id="menu" hidden><dl><dt>Arrows</dt><dd>Move</dd><dt>Z, X</dt><dd>A, B</dd><dt>A, S</dt><dd>L, R</dd><dt>Enter</dt><dd>Start</dd><dt>Backspace</dt><dd>Select</dd><dt>- and =</dt><dd>Slower, faster</dd><dt>P</dt><dd>Pause</dd></dl><p>Saving inside the game keeps it in this browser. Download a copy to be safe or to move it to another device.</p><button class="btn" id="dl">Download save</button><input class="file" type="file" id="sf" accept=".sav,.srm,.bin"><label class="btn" for="sf">Load a save</label><p id="smsg" role="status" style="margin:10px 0 0;font-weight:700"></p></div></div>
 <div id="dev"><div class="wing wl"><button class="sh" data-k="L">L</button><div id="d" aria-hidden="true"><i></i><i></i><i></i></div></div><div id="glass"><canvas id="scr" width="240" height="160" aria-label="Game screen"></canvas><button id="paused" hidden>Resume</button></div><div class="wing wr"><button class="sh" data-k="R">R</button><div id="ab"><button data-k="B">B</button><button data-k="A">A</button></div></div><div id="m"><button data-k="SELECT">Select</button><button data-k="START">Start</button></div></div>
 </section>
-<script src="../vendor/gbajs/js/util.js"></script>
-<script src="../vendor/gbajs/js/core.js"></script>
-<script src="../vendor/gbajs/js/arm.js"></script>
-<script src="../vendor/gbajs/js/thumb.js"></script>
-<script src="../vendor/gbajs/js/mmu.js"></script>
-<script src="../vendor/gbajs/js/io.js"></script>
-<script src="../vendor/gbajs/js/audio.js"></script>
-<script src="../vendor/gbajs/js/video.js"></script>
-<script src="../vendor/gbajs/js/video/proxy.js"></script>
-<script src="../vendor/gbajs/js/video/software.js"></script>
-<script src="../vendor/gbajs/js/irq.js"></script>
-<script src="../vendor/gbajs/js/keypad.js"></script>
-<script src="../vendor/gbajs/js/sio.js"></script>
-<script src="../vendor/gbajs/js/savedata.js"></script>
-<script src="../vendor/gbajs/js/gpio.js"></script>
-<script src="../vendor/gbajs/js/gba.js"></script>
-<script src="shelf.js"></script>
-<script src="player.js"></script>
+<script src="/vendor/gbajs/js/util.js"></script>
+<script src="/vendor/gbajs/js/core.js"></script>
+<script src="/vendor/gbajs/js/arm.js"></script>
+<script src="/vendor/gbajs/js/thumb.js"></script>
+<script src="/vendor/gbajs/js/mmu.js"></script>
+<script src="/vendor/gbajs/js/io.js"></script>
+<script src="/vendor/gbajs/js/audio.js"></script>
+<script src="/vendor/gbajs/js/video.js"></script>
+<script src="/vendor/gbajs/js/video/proxy.js"></script>
+<script src="/vendor/gbajs/js/video/software.js"></script>
+<script src="/vendor/gbajs/js/irq.js"></script>
+<script src="/vendor/gbajs/js/keypad.js"></script>
+<script src="/vendor/gbajs/js/sio.js"></script>
+<script src="/vendor/gbajs/js/savedata.js"></script>
+<script src="/vendor/gbajs/js/gpio.js"></script>
+<script src="/vendor/gbajs/js/gba.js"></script>
+<script type="module" src="/src/games/player.ts"></script>
 </body></html>
