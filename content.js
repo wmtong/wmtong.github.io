@@ -2,7 +2,7 @@
    Empty lists are fine: the place stays up and says the list is on its way.
    Any item can have a link: { title, note, link } */
 /* The street's name: shown on the title screen and the sign at the corner. (The browser tab title is in index.html.) */
-export const street = { name: 'Will’s Way', line: 'William Tong’s small Seattle street, with the things I care about on it. Go into any open door.' };
+export const street = { name: 'Will’s Way', line: 'Welcome to my little street on the internet. Look around and make yourself at home.' };
 
 export const me = {
   name: 'William Tong',
