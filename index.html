@@ -50,7 +50,7 @@ kbd{font:inherit;font-weight:700;margin-right:8px;padding:1px 8px;border-radius:
 #cx{margin-top:20px}
 #cb a{color:inherit;font-weight:700}
 #meter{width:220px;height:20px;padding:5px;overflow:hidden}#meter i{display:block;height:100%;border-radius:6px;background:var(--key);transform-origin:0 0}
-#play{position:fixed;inset:0;display:grid;place-items:center;padding:12px;background:#0b1114a8;overflow:auto}#play>.chip{width:min(640px,100%);padding:20px}#play header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px}#play h2{font-size:28px}
+#play{position:fixed;inset:0;display:grid;place-items:center;padding:12px;background:#0b1114a8;overflow:auto}#play>.chip{width:min(640px,100%);padding:20px}#play header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px}#play h2{font-size:28px}#pc{flex:none;width:46px;height:46px;margin:-6px -8px -6px 0;border-radius:9px;display:grid;place-items:center;color:var(--ink)}#pc:hover{background:color-mix(in srgb,var(--ink) 12%,transparent)}
 #menu{position:fixed;right:12px;top:72px;width:min(320px,calc(100vw - 24px));max-height:calc(100dvh - 90px);overflow:auto;padding:14px 20px 18px}
 #menu ul{list-style:none;margin:0;padding:0}#menu li button{width:100%;min-height:44px;text-align:left;font:20px/1.2 "Young Serif",Georgia,serif;padding:0}
 #menu li button:hover{text-decoration:underline;text-underline-offset:4px}
@@ -86,7 +86,7 @@ addEventListener('error',e=>{if(e.message||e.target?.tagName==='SCRIPT')window.t
 <div id="bar" data-ui><div class="chip" role="group" aria-label="Light or dark mode"><button data-set="sun" aria-pressed="false">Light</button><button data-set="rain" aria-pressed="false">Dark</button></div><div class="chip"><button id="snd" aria-pressed="false">Sound off</button><button id="mb" aria-expanded="false" aria-controls="menu">Menu</button></div></div>
 <nav id="menu" class="chip" data-ui hidden aria-label="Places"><ul id="list"></ul><label for="gfx">Graphics<select id="gfx"><option value="auto">Automatic</option><option value="3">Best</option><option value="2">High</option><option value="1">Medium</option><option value="0">Light</option></select></label><div id="links"></div></nav>
 <section id="card" class="chip" data-ui hidden aria-labelledby="ct"><h2 id="ct"></h2><div id="cb"></div><button class="b" id="cx">Close</button></section>
-<section id="play" data-ui hidden role="dialog" aria-modal="true" aria-labelledby="pt"><div class="chip"><header><h2 id="pt"></h2><button class="b q" id="pc">Back to the store</button></header><div id="ph"></div></div></section>
+<section id="play" data-ui hidden role="dialog" aria-modal="true" aria-labelledby="pt"><div class="chip"><header><h2 id="pt"></h2><button id="pc" aria-label="Close"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button></header><div id="ph"></div></div></section>
 <script type="module" src="./main.js"></script>
 </body>
 </html>

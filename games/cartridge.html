@@ -34,5 +34,7 @@ const box=(mode,fn)=>new Promise((ok,no)=>{const r=indexedDB.open('cartridge',1)
 box('readonly',s=>s.get('last')).then(v=>{if(v){$('again').hidden=false;$('again').textContent='Play '+v.name.replace(/\.[^.]+$/,'').slice(0,40);$('again').onclick=()=>start(v.data)}}).catch(()=>{});
 const start=async(d,name)=>{try{g?.pause();g=new GameBoyAdvance();g.keypad.eatInput=true;g.keypad.KEYCODE_SELECT=8;g.logLevel=g.LOG_ERROR;g.setLogger((l,m)=>{console.log(m);g.pause();fail('That game stopped unexpectedly. It may not work in this player.')});g.setCanvasDirect($('scr'));g.setBios(bios);if(!g.setRom(d))return fail('That doesn\u2019t look like a Game Boy Advance game file.');document.body.classList.add('on');g.runStable();window.gba=g;if(name)box('readwrite',s=>s.put({name,data:d},'last')).catch(()=>{})}catch(x){console.error(x);fail('That file couldn\u2019t be opened.')}};
 $('f').onchange=async e=>{const f=e.target.files[0];if(f)start(await f.arrayBuffer(),f.name)};
+/* in-game saves live in localStorage; write any that are still on their way when the game closes */
+window.keepSave=()=>{if(g?.mmu?.save&&(g.seenSave||g.mmu.saveNeedsFlush())){g.mmu.flushSave();g.storeSavedata();g.seenSave=false}};addEventListener('pagehide',window.keepSave);
 document.querySelectorAll('[data-k]').forEach(b=>{b.onpointerdown=e=>{e.preventDefault();g?.keypad&&(g.keypad.currentDown&=~(1<<g.keypad[b.dataset.k]))};b.onpointerup=b.onpointerleave=b.onpointercancel=()=>{g?.keypad&&(g.keypad.currentDown|=1<<g.keypad[b.dataset.k])}})}
 </script></body></html>
