@@ -21,7 +21,7 @@ export default {
     /* television corner with the handheld */
     k.box(M.walnut, 2, 0, -D + .6, 2.6, .5, .6); k.box(k.color('#38342f', .6), 2, .5, -D + .6, 1, .82, .6); k.panel(scr(1), 2, .6, -D + .91, .78, .6); k.solid(2, -D + .6, 2.6, .7); for (const [x, c] of [[1.3, '#b3563a'], [2.7, '#2f5fa8']]) k.ball(k.color(c, .95), x, .24, -D + 2.2, .42, { sy: .62 });
     k.box(M.oak, 4.9, 0, -D + 1.1, 1, .95, .8); k.solid(4.9, -D + 1.1, 1, .8); k.box(k.color('#d7d3c4', .5), 4.9, .98, -D + 1.15, .16, .27, .05, { rx: -.6 }); k.box(k.glow('#a8c06a', .5, 1), 4.9, 1.1, -D + 1.15, .1, .09, .052, { rx: -.6 }); k.panel(k.sign([{ t: 'Try me', size: .1 }], .5, .18, { bg: '#f1e3c4', fg: '#2c3358', px: 700, night: .4 }), 4.9, .6, -D + 1.52, .5, .18); k.action(4.6, -D + 2.4, 'Play the handheld', hand, { r: 1.8 });
-    k.panel(k.sign([{ t: 'Bring your own cartridge', size: .1, font: 'sans', weight: 700 }], 1.5, .22, { bg: '#f1e3c4', fg: '#2c3358', px: 600, night: .4 }), 2, 1.42, -D + .2, 1.5, .22); k.action(2, -D + 1.9, 'Put in a cartridge', cart, { r: 1.35 });
+ k.action(2, -D + 1.9, 'Put in a cartridge', cart, { r: 1.35 });
     /* counter */
     k.box(M.walnut, .9, 0, -5.6, 2.2, 1, .7); k.box(M.oak, .9, 1, -5.6, 2.3, .05, .8); k.solid(.9, -5.6, 2.3, .8); for (let i = 0; i < 7; i++) k.box(k.color(tones[i], .5), .1 + i * .13, 1.05, -5.6, .1, .15, .1); plant(k, 1.75, 1.05, -5.6, .8); k.box(k.color('#6a7196', 1), 3.2, .02, -3, 2.6, .012, 2.8);
     for (const [x, z] of [[-3, -3], [3.2, -3], [-2.5, -6.8], [2.4, -6.8]]) pendant(k, x, 2.55, z, 4.2, k.color('#c86f3a', .4)); k.light(-2.6, 2.5, -4.6, '#ffc88e', 13, { range: 9, day: .5 }); k.light(3, 2.4, -4.2, '#ffc88e', 12, { range: 8, day: .45 });

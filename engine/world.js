@@ -60,9 +60,9 @@ export const createWorld = async ({ canvas, stick, plan, ui, mood, progress, lig
   const roomAt = (x, z, y = 1) => S.rooms.find(r => y < r.hi.y + .3 && x > r.lo.x && x < r.hi.x && z > r.lo.z && z < r.hi.z) || null;
 
   let last = performance.now(), time = 0, tk = 0, foot = 0, avg = 12, slow = 0, wet = 0, frames = 0, checks = 3, blank = 0, good = 0;
-  let shNew = false, dead = false; const ROOFS = places.roofs;
+  let shNew = false, rest = false, dead = false; const ROOFS = places.roofs;
   const frame = now => {
-    if (dead) return; requestAnimationFrame(frame); const raw = now - last; last = now; const dt = Math.min(.05, raw / 1000 || .016); time += dt; frames++;
+    if (dead) return; requestAnimationFrame(frame); const raw = now - last; last = now; if (rest) return; const dt = Math.min(.05, raw / 1000 || .016); time += dt; frames++;
     if (raw < 400) { avg += (raw - avg) * .05; if (auto && frames > 90 && avg > 23) { good = 0; if (++slow > 50 && level > 0) { level--; top = level; slow = 0; avg = 12; frames = 0; size(); ui.quality(level); } } else slow = Math.max(0, slow - 2);
       /* running easily: step the quality up, one notch at a time */
       if (auto && level < top && frames > 60 && avg < 18.5) { if (++good > 90) { level++; good = 0; frames = 0; checks = 3; size(); } } }
@@ -98,5 +98,5 @@ export const createWorld = async ({ canvas, stick, plan, ui, mood, progress, lig
   { const r = rain.visible; rain.visible = true; ren.setRenderTarget(mirror); ren.render(scene, cam); ren.setRenderTarget(null); rain.visible = r; }
   canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); dead = true; ui.lost?.(); });
   requestAnimationFrame(frame);
-  return { S, life, light, spots, player, stop() { dead = true; player.on = false; }, teleport, use: () => act?.run(ctx), mood: m => { want = m === 'rain' ? 1 : 0; }, quality: q => { auto = q === 'auto'; level = auto ? Math.min(1, top) : +q; good = 0; checks = 3; frames = 0; avg = 12; size(); }, stats: () => ({ blank, programs: ren.info.programs.length, level, avg, calls: ren.info.render.calls, tris: ren.info.render.triangles, lights: S.lights.length, solids: S.solids.length }) };
+  return { S, life, light, spots, player, stop() { dead = true; player.on = false; }, teleport, use: () => act?.run(ctx), /* hold the street still while a game is open over it */ rest: v => { rest = v; }, mood: m => { want = m === 'rain' ? 1 : 0; }, quality: q => { auto = q === 'auto'; level = auto ? Math.min(1, top) : +q; good = 0; checks = 3; frames = 0; avg = 12; size(); }, stats: () => ({ blank, programs: ren.info.programs.length, level, avg, calls: ren.info.render.calls, tris: ren.info.render.triangles, lights: S.lights.length, solids: S.solids.length }) };
 };

@@ -17,10 +17,10 @@ const ui = {
   say(t) { $('say').textContent = t; $('say').classList.remove('off'); clearTimeout(sayT); sayT = setTimeout(() => $('say').classList.add('off'), 4200); },
   card({ title, text = [], items = [], link }) { const b = $('cb'); b.replaceChildren(); $('ct').textContent = title; for (const t of text) { const p = document.createElement('p'); p.textContent = t; b.append(p); } if (items.length) { const l = document.createElement('dl'); for (const i of items) { const a = document.createElement('dt'), d = document.createElement('dd'); if (i.link) { const h = document.createElement('a'); h.href = i.link; h.textContent = i.title; a.append(h); } else a.textContent = i.title; d.textContent = i.note || ''; l.append(a, d); } b.append(l); } if (link) { const p = document.createElement('p'), h = document.createElement('a'); h.href = link; h.textContent = 'Visit ' + title; p.append(h); b.append(p); } $('card').hidden = false; $('cx').focus({ preventScroll: true }); },
   meter(v) { $('meter').hidden = v === null; if (v !== null) $('mv').style.transform = `scaleX(${v})`; },
-  async play(load, with_) { W.player.on = false; W.player.stop(); const g = await load(); $('pt').textContent = g.title; $('play').hidden = false; quit = g.default($('ph'), with_); $('pc').focus({ preventScroll: true }); },
+  async play(load, with_) { W.player.on = false; W.player.stop(); const g = await load(); $('pt').textContent = g.title; $('play').hidden = false; quit = g.default($('ph'), with_); W.rest(true); $('pc').focus({ preventScroll: true }); },
   quality() { },
 };
-let quit = null; const endGame = () => { if (!quit) return; quit(); quit = null; $('play').hidden = true; $('ph').replaceChildren(); W.player.on = true; }; $('pc').onclick = endGame;
+let quit = null; const endGame = () => { if (!quit) return; quit(); quit = null; $('play').hidden = true; $('ph').replaceChildren(); W.rest(false); W.player.on = true; }; $('pc').onclick = endGame;
 const closeCard = () => { $('card').hidden = true; }, menu = o => { $('menu').hidden = !o; $('mb').setAttribute('aria-expanded', o); $('mb').textContent = o ? 'Close' : 'Menu'; };
 $('cx').onclick = closeCard; $('mb').onclick = () => menu($('menu').hidden); $('do').onclick = () => W.use();
 const snd = v => { Sound.set(v); $('snd').textContent = Sound.on ? 'Sound on' : 'Sound off'; $('snd').setAttribute('aria-pressed', Sound.on); }; $('snd').onclick = () => snd(!Sound.on);
