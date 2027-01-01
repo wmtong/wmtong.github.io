@@ -5,23 +5,10 @@ const bios = Uint8Array.from(atob('BgAA6v7//+oFAADq/v//6v7//+oAAKDhDAAA6v7//+oC8
 const keep = { get: k => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch { } } };
 let g = null, now = null, loop = 0, speed = 1, muted = keep.get('gbamute') === '1', held = false;
 
-/* ---- the shelf: game files are kept in this browser's own storage ---- */
-const box = (mode, fn) => new Promise((ok, no) => { const r = indexedDB.open('cartridge', 1); r.onupgradeneeded = () => r.result.createObjectStore('slot'); r.onerror = () => no(r.error); r.onsuccess = () => { const db = r.result, t = db.transaction('slot', mode), q = fn(t.objectStore('slot')); t.oncomplete = () => { db.close(); ok(q.result); }; t.onerror = t.onabort = () => { db.close(); no(t.error); }; }; });
-const INK = ['#2f6b5b', '#a8543a', '#2d5a8c', '#7a3a6b', '#8a6a1f', '#4a4a8f'], tint = s => INK[[...s].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7) % INK.length], nice = n => n.replace(/\.[^.]+$/, '').replace(/[_]+/g, ' ').trim().slice(0, 60) || 'Game';
-const when = t => { if (!t) return 'Not played yet'; const d = Math.floor((new Date().setHours(0, 0, 0, 0) - new Date(t).setHours(0, 0, 0, 0)) / 864e5); return d < 1 ? 'Played today' : d === 1 ? 'Played yesterday' : `Played ${d} days ago`; };
-const say = t => { $('err').textContent = t; };
-const shelf = async () => {
-  let all = []; try { const old = await box('readonly', s => s.get('last')); if (old) { await box('readwrite', s => { s.delete('last'); return s.put({ ...old, at: Date.now() }, 'g:' + old.name); }); } all = await box('readonly', s => s.getAll()); } catch { /* storage is off: games still play, they just aren't kept */ }
-  all.sort((a, b) => (b.at || 0) - (a.at || 0)); document.querySelectorAll('#carts li:not(#addli)').forEach(e => e.remove()); $('lead').hidden = all.length > 0;
-  for (const v of all) { const li = document.createElement('li'), b = document.createElement('button'), l = document.createElement('span'), n = document.createElement('b'), w = document.createElement('small'), x = document.createElement('button'); b.className = 'cart'; l.className = 'label'; l.style.background = tint(v.name); n.textContent = nice(v.name); w.textContent = when(v.at); l.append(n, w); b.append(l); b.setAttribute('aria-label', `Play ${nice(v.name)}`); b.onclick = () => start(v.data, v.name);
-    x.className = 'rm'; x.setAttribute('aria-label', `Remove ${nice(v.name)}`); x.append($('xicon').content.cloneNode(true)); x.onclick = async () => { if (!x.classList.contains('sure')) { x.classList.add('sure'); x.textContent = 'Remove?'; setTimeout(() => x.isConnected && shelf(), 3500); return; } await box('readwrite', s => s.delete('g:' + v.name)).catch(() => { }); shelf(); }; li.append(b, x); $('addli').before(li); }
-};
-const add = async f => { if (!f) return; say(''); if (f.size > MAX) return say('That file is too big to be a Game Boy Advance game.'); if (f.size < 192) return say('That doesn\u2019t look like a Game Boy Advance game file.'); start(await f.arrayBuffer(), f.name); };
-$('f').onchange = e => { add(e.target.files[0]); e.target.value = ''; };
-addEventListener('dragover', e => { e.preventDefault(); body.classList.add('drop'); }); addEventListener('dragleave', e => e.relatedTarget || body.classList.remove('drop')); addEventListener('drop', e => { e.preventDefault(); body.classList.remove('drop'); if (!$('shelf').hidden) add(e.dataTransfer.files[0]); });
+const shelf = makeShelf({ db: 'cartridge', max: MAX, bad: 'That doesn\u2019t look like a Game Boy Advance game file.', big: 'That file is too big to be a Game Boy Advance game.', play: (d, name) => start(d, name) }), nice = shelf.nice, say = shelf.say;
 
 /* ---- playing ---- */
-const stop = why => { keepSave(); loop++; g?.pause(); $('game').hidden = true; $('shelf').hidden = false; menu(false); say(why || ''); shelf(); };
+const stop = why => { keepSave(); loop++; g?.pause(); $('game').hidden = true; $('shelf').hidden = false; menu(false); say(why || ''); shelf.show(); };
 const start = async (d, name) => {
   keepSave(); loop++; g?.pause(); say('');
   try {
@@ -29,7 +16,7 @@ const start = async (d, name) => {
     if (!g.setRom(d)) { g = null; return stop('That doesn\u2019t look like a Game Boy Advance game file.'); }
   } catch (x) { console.error(x); g = null; return stop('That file couldn\u2019t be opened.'); }
   now = { d, name }; window.gba = g; $('shelf').hidden = true; $('game').hidden = false; hold(false); document.activeElement?.blur();
-  if (name) box('readwrite', s => s.put({ name, data: d, at: Date.now() }, 'g:' + name)).catch(() => { });
+  shelf.put(name, d);
 };
 /* how many game frames to play for each real one. Sound only plays at 1x. */
 const sound = () => { if (!g) return; g.audio.masterEnable = speed === 1 && !muted; }, run = () => {
@@ -57,5 +44,5 @@ const press = (k, on) => { const p = g?.keypad; if (!p) return; const b = 1 << p
 document.querySelectorAll('[data-k]').forEach(b => { const up = () => { press(b.dataset.k, false); b.classList.remove('on'); }; b.onpointerdown = e => { e.preventDefault(); b.setPointerCapture(e.pointerId); press(b.dataset.k, true); b.classList.add('on'); }; b.onpointerup = b.onpointercancel = b.onlostpointercapture = up; b.oncontextmenu = e => e.preventDefault(); });
 { const d = $('d'), go = (x, y) => { press('LEFT', x < 0); press('RIGHT', x > 0); press('UP', y < 0); press('DOWN', y > 0); d.toggleAttribute('data-on', !!(x || y)); }, at = e => { const r = d.getBoundingClientRect(), x = (e.clientX - r.x) / r.width - .5, y = (e.clientY - r.y) / r.height - .5, m = Math.hypot(x, y); if (m < .1) return go(0, 0); go(Math.abs(x) / m > .42 ? Math.sign(x) : 0, Math.abs(y) / m > .42 ? Math.sign(y) : 0); }; d.style.touchAction = 'none'; d.onpointerdown = e => { e.preventDefault(); d.setPointerCapture(e.pointerId); at(e); }; d.onpointermove = e => { if (d.hasPointerCapture(e.pointerId)) at(e); }; d.onpointerup = d.onpointercancel = () => go(0, 0); }
 addEventListener('blur', () => { if (g?.keypad) g.keypad.currentDown = 0x3ff; });
-setSpeed(+keep.get('gbaspeed') || 1); mute(muted); shelf();
+setSpeed(+keep.get('gbaspeed') || 1); mute(muted); shelf.show();
 }

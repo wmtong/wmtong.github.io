@@ -27,7 +27,7 @@ export const cafe = {
     { title: 'Climbing', note: 'Some of the best routes aren’t in a gym.' },
     { title: 'Tennis', note: 'The court is always open.' },
     { title: 'Mini golf', note: 'Three holes, a few doors down.' },
-    { title: 'Chess and old games', note: 'At the game store.' },
+    { title: 'Chess and old games', note: 'In the Entertainment Room.' },
   ],
 };
 export const library = {
@@ -48,7 +48,7 @@ export const library = {
   podcasts: [],  /* { title, note, link } */
 };
 export const games = {
-  name: 'Game store', line: 'Pull up a chair and play something.',
+  name: 'Entertainment Room', line: 'Video games on one side, everything else on the other.',
   chess: { name: 'Will', elo: 2400 },
   favorites: [
     { title: 'Pokémon Emerald', note: '' },
@@ -63,8 +63,8 @@ export const dreams = [
 export const places = {
   roofs: { name: 'The rooftops', line: 'Not everyone finds the way up.' },
   lot: { name: 'Dreams to be built', line: 'Walk in and the plots wake up.' },
-  garage: { name: 'The garage', line: 'Work in progress.' },
-  court: { name: 'Tennis court', line: 'Nobody has it booked.' },
+  garage: { name: 'The garage', line: 'Work in progress.' }, // off the street for now
+  court: { name: 'Tennis court', line: 'Pick up a ball and hit it.' },
   golf: { name: 'Mini golf', line: 'Three holes. Walk up to a ball.' },
   park: { name: 'The lawn', line: 'A bench and the mountain.' },
   chapel: { name: 'The chapel', line: 'The doors are open.' }, // off the street for now, see street.js

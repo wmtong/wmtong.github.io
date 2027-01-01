@@ -8,8 +8,8 @@ import court from './places/court.js';
 import games from './places/games.js';
 import climbs from './climbs.js';
 import lot from './places/lot.js';
-import garage from './places/garage.js';
 import park from './places/park.js';
+/* the garage is off too: import garage from './places/garage.js' and add it to a side. */
 /* the chapel is off for now. To bring it back: import chapel from './places/chapel.js' and set end: chapel */
 
 const homes = n => ({ homes: n });
@@ -17,7 +17,7 @@ const homes = n => ({ homes: n });
 export default {
   start: waterfront,
   left:  [cafe, library, golf, court],
-  right: [games, homes(2), lot, garage],
+  right: [games, homes(2), lot],
   end: park,
   /* people strolling the pavement; try 10 for a busy street */
   walkers: 0,

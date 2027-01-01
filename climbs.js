@@ -5,6 +5,6 @@ export default [
   { name: 'Harbor corner', at: s => ({ x: -15.4, z: -3, face: 1 }) },
   { name: 'Library alley', at: s => ({ x: -15.8, z: s.library.c.z - 7, face: -1 }) },
   { name: 'Back lot', at: s => ({ x: 15.5, z: s.lot.c.z + 9.5, face: -1 }) },
-  { name: 'Garage side', at: s => ({ x: 13, z: s.garage.c.z + 5, face: 1 }) },
+  { name: 'Far side of the lot', at: s => ({ x: 13, z: s.lot.c.z - 9.5, face: 1 }) },
   { name: 'Last house', at: s => ({ x: 13.5, z: s.end, face: -1 }) },
 ];
